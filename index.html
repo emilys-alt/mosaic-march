@@ -511,7 +511,7 @@ function draw(){
   for(const row of G.grid)for(const b of row){if(!b||b.row>2)continue;
     const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.12;
     ctx.globalAlpha=back?.6:1;
-    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!b.hidden&&!isLocked(b)&&G.can[b.c]&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!isLocked(b)&&pairReady(pairHead(b))&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
   // chains between linked cubes
   for(const row of G.grid)for(const b of row){if(!b||!b.tail||b.row>2||b.tail.row>2||G.grid[b.tail.row]?.[b.tail.col]!==b.tail)continue;
     const pos=x=>[LY.tx(x.col)+(x.shake>0?Math.sin(x.shake*60)*4:0),LY.ty(x.row)+(x.slide||0)**2*LY.ts*1.12],[x0,y0]=pos(b),[x1,y1]=pos(b.tail),s=LY.ts;
