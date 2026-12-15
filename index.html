@@ -281,7 +281,10 @@ function build(L){
     const C=Math.min(S.cols,seq.length),qs=[...Array(C)].map(()=>[]);
     for(const b of order){let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;b.col=a;b.row=qs[a].length;qs[a].push(b)}
     const R=Math.max(...qs.map(q=>q.length)),grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
-    for(const b of seq)if(S.hidden&&b.lock==null&&r()<.3)b.hidden=true;
+    // a few hidden cubes: one per level at first, building up slowly to at most five
+    if(S.hidden){const cand=seq.filter(b=>b.lock==null),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
+      for(let i=cand.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+      cand.slice(0,Math.min(cap,Math.max(1,Math.round(cand.length*.15)))).forEach(b=>b.hidden=true)}
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
