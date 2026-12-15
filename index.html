@@ -109,9 +109,9 @@ const ARTS=[
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,a=Math.abs(f);r=Math.round(r+(t-r)*a);g=Math.round(g+(t-g)*a);b=Math.round(b+(t-b)*a);return`rgb(${r},${g},${b})`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function procArt(L){
+function procArt(L,N){
   const r=rng(L*31337+7),keys=['r','o','y','g','b','p','k','w','c','n'];
-  const w=10+2*Math.floor(r()*3),h=w+Math.floor(r()*3)-1;
+  const w=N||10+2*Math.floor(r()*3),h=N||w+Math.floor(r()*3)-1;
   const bg=['s','B','G','d','p'][Math.floor(r()*5)],nc=3+Math.floor(r()*3),cs=[];
   while(cs.length<nc){const k=keys[Math.floor(r()*keys.length)];if(!cs.includes(k)&&k!==bg)cs.push(k)}
   const g=[...Array(h)].map(()=>Array(w).fill(bg));
@@ -119,7 +119,71 @@ function procArt(L){
   for(let i=0;i<blobs;i++){const c=cs[i%nc],cx=r()*(w/2),cy=r()*h,rad=1+r()*(w/3.2);
     for(let y=0;y<h;y++)for(let x=0;x<w/2;x++)if((x-cx)**2+(y-cy)**2<=rad*rad){g[y][x]=c;g[y][w-1-x]=c}}
   return{n:'Pattern '+(L-ARTS.length+1),g:g.map(row=>row.join(''))}}
-const artFor=L=>L<ARTS.length?ARTS[L]:procArt(L);
+// ---------- big pictures: drawn with shapes on a 100x100 canvas, rasterised to any size ----------
+const E=(cx,cy,rx,ry,c,o)=>Object.assign({t:'e',a:[cx,cy,rx,ry],c},o),Rc=(x0,y0,x1,y1,c,o)=>Object.assign({t:'r',a:[x0,y0,x1,y1],c},o),
+  Pg=(c,...a)=>({t:'p',a,c}),Ln=(x0,y0,x1,y1,wd,c,o)=>Object.assign({t:'l',a:[x0,y0,x1,y1,wd],c},o),
+  Ri=(cx,cy,rx,ry,th,c,o)=>Object.assign({t:'o',a:[cx,cy,rx,ry,th],c},o);
+const ring=(n,cx,cy,rad,f)=>[...Array(n)].map((_,i)=>f(cx+rad*Math.cos(i*2*Math.PI/n),cy+rad*Math.sin(i*2*Math.PI/n),i));
+function hitS(s,x,y,cur){if(s.y0!=null&&y<s.y0||s.y1!=null&&y>s.y1||s.on&&!s.on.includes(cur))return false;const a=s.a;
+  if(s.t==='e')return((x-a[0])/a[2])**2+((y-a[1])/a[3])**2<=1;
+  if(s.t==='o'){const o=((x-a[0])/a[2])**2+((y-a[1])/a[3])**2,i=((x-a[0])/(a[2]-a[4]))**2+((y-a[1])/(a[3]-a[4]))**2;return o<=1&&i>1}
+  if(s.t==='r')return x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3];
+  if(s.t==='l'){const dx=a[2]-a[0],dy=a[3]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<=a[4]/2}
+  let inside=false;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){const xi=a[i],yi=a[i+1],xj=a[j],yj=a[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside}
+const VEC=[
+{n:'Snowman',bg:'B',s:[E(84,14,7,7,'y'),E(81,12,6,6,'B'),...[[12,10],[30,22],[62,8],[20,40],[88,38],[8,62],[92,60]].map(([x,y])=>E(x,y,2.6,2.6,'w')),
+  Rc(0,84,100,100,'w'),E(30,86,30,8,'w'),E(78,88,30,9,'w'),E(50,70,24,20,'w'),E(50,40,15,14,'w'),
+  Rc(37,14,63,30,'d'),Rc(31,27,69,32,'d'),Rc(37,24,63,27,'r'),Rc(35,50,65,56,'r'),Rc(56,52,63,68,'r'),
+  Pg('o',50,40,66,43,50,46),E(44,36,3,3,'d'),E(56,36,3,3,'d'),E(50,66,3.2,3.2,'d'),E(50,77,3.2,3.2,'d'),
+  Ln(28,62,10,48,4,'n'),Ln(72,62,90,48,4,'n')]},
+{n:'Ringed planet',bg:'B',s:[...[[10,12],[82,10],[90,80],[14,84],[50,8],[30,92],[70,92],[8,48]].map(([x,y])=>E(x,y,2.6,2.6,'w')),
+  Ri(50,52,46,13,7,'y'),E(50,50,27,27,'o'),Rc(20,36,80,41,'r',{on:'o'}),Rc(20,52,80,58,'y',{on:'o'}),Rc(20,64,80,68,'r',{on:'o'}),
+  Ri(50,52,46,13,7,'y',{y0:52}),E(62,30,6,4,'w',{on:'o'})]},
+{n:'Desert island',bg:'p',s:[Rc(0,20,100,38,'k'),Rc(0,38,100,52,'o'),E(30,56,16,16,'y',{y1:58}),Rc(0,58,100,100,'b'),
+  Rc(18,63,42,66,'y'),Rc(22,70,38,73,'y'),Rc(26,77,34,80,'c'),E(74,98,30,16,'y'),
+  Ln(76,90,68,40,6,'n'),...[[48,36],[54,26],[70,22],[86,28],[92,42],[56,48]].map(([x,y])=>Ln(68,40,x,y,7,'G')),E(66,44,4,4,'n'),E(72,45,4,4,'n')]},
+{n:'Robot',bg:'c',s:[Ln(50,16,50,6,3,'d'),E(50,6,5,5,'r'),Rc(28,16,72,46,'e'),E(41,30,6,6,'y'),E(59,30,6,6,'y'),E(41,30,2.6,2.6,'d'),E(59,30,2.6,2.6,'d'),
+  Rc(39,38,61,42,'d'),Rc(44,46,56,50,'d'),Rc(24,50,76,84,'e'),Rc(36,56,64,70,'b'),Rc(40,60,60,66,'c'),E(40,77,3.4,3.4,'r'),E(50,77,3.4,3.4,'y'),E(60,77,3.4,3.4,'g'),
+  Rc(10,52,20,76,'e'),Rc(80,52,90,76,'e'),E(15,80,6,5,'d'),E(85,80,6,5,'d'),Rc(32,84,44,98,'d'),Rc(56,84,68,98,'d')]},
+{n:'Sea turtle',bg:'b',s:[...[[12,14],[18,26],[86,84],[80,72],[90,14]].map(([x,y])=>Ri(x,y,4,4,1.6,'c')),
+  E(28,26,11,6,'g'),E(72,26,11,6,'g'),E(28,74,11,6,'g'),E(72,74,11,6,'g'),Pg('g',16,46,6,50,16,54),E(86,50,10,8,'g'),E(90,47,2.6,2.6,'d'),
+  E(48,50,31,25,'G'),E(48,50,10,8,'g'),E(32,40,7,6,'g'),E(64,40,7,6,'g'),E(32,60,7,6,'g'),E(64,60,7,6,'g'),E(48,30,6,4,'g'),E(48,70,6,4,'g')]},
+{n:'Burger',bg:'s',t:'s',s:[E(50,40,36,24,'o',{y1:42}),...[[36,26],[50,22],[64,27],[42,34],[58,35],[28,36],[72,36]].map(([x,y])=>E(x,y,2.6,2.2,'w',{on:'o'})),
+  Pg('g',12,42,88,42,90,47,84,50,78,46,70,50,62,46,54,50,46,46,38,50,30,46,22,50,16,46,10,47),Rc(14,48,86,54,'r'),
+  Pg('y',12,54,88,54,82,62,74,58,66,62,58,58,50,62,42,58,34,62,26,58,18,62),Rc(14,58,86,68,'n'),E(16,63,4,5,'n'),E(84,63,4,5,'n'),
+  Rc(16,68,84,76,'o'),E(50,74,34,8,'o',{y0:74})]},
+{n:'Castle',bg:'s',s:[E(16,16,10,5,'w'),E(24,13,8,5,'w'),E(78,20,10,5,'w'),Rc(0,86,100,100,'g'),E(50,100,60,10,'G'),
+  Rc(24,46,76,86,'e'),...[24,34,44,54,64].map(x=>Rc(x,40,x+6,46,'e')),Rc(8,32,28,86,'e'),Rc(72,32,92,86,'e'),
+  Pg('r',6,33,18,10,30,33),Pg('r',70,33,82,10,94,33),Ln(18,10,18,2,2,'d'),Pg('y',18,2,26,5,18,8),Ln(82,10,82,2,2,'d'),Pg('k',82,2,90,5,82,8),
+  E(50,86,10,18,'n',{y1:86}),Rc(14,46,21,58,'d'),Rc(79,46,86,58,'d'),Rc(36,56,42,66,'d'),Rc(58,56,64,66,'d'),Rc(14,66,21,76,'d'),Rc(79,66,86,76,'d')]},
+{n:'Panda',bg:'g',s:[Ln(8,0,8,100,8,'G'),Ln(94,0,94,100,8,'G'),Rc(4,30,12,32,'g'),Rc(90,62,98,64,'g'),
+  E(27,26,11,11,'d'),E(73,26,11,11,'d'),E(50,54,32,29,'w'),E(37,50,8,10,'d'),E(63,50,8,10,'d'),E(38,48,3,3,'w'),E(62,48,3,3,'w'),
+  E(50,64,6,4.5,'d'),Ln(50,66,50,72,2.4,'d'),Ln(44,74,56,74,2.4,'d'),E(30,66,5,3.5,'k'),E(70,66,5,3.5,'k'),E(50,96,30,14,'d')]},
+{n:'Sunflower',bg:'c',s:[E(14,12,10,5,'w'),E(84,18,9,5,'w'),Ln(50,52,50,100,6,'G'),E(36,78,12,5,'g'),E(64,70,12,5,'g'),
+  ...ring(12,50,36,21,(x,y)=>E(x,y,9,9,'y')),...ring(12,50,36,17,(x,y,i)=>E(x,y,4,4,'o')),E(50,36,15,15,'n'),...ring(6,50,36,7,(x,y)=>E(x,y,2.4,2.4,'d'))]},
+{n:'Submarine',bg:'b',s:[Rc(0,0,100,12,'c'),E(12,90,10,10,'G',{y1:100}),E(86,92,12,12,'G'),Ln(20,100,20,74,4,'g'),
+  E(50,56,34,17,'y'),Rc(40,30,60,42,'y'),Ln(54,30,54,20,3,'e'),Ln(54,20,62,20,3,'e'),Pg('o',14,56,6,46,6,66),
+  ...[34,50,66].map(x=>E(x,56,5.5,5.5,'w')),...[34,50,66].map(x=>E(x,56,3.4,3.4,'c')),
+  E(82,26,7,4,'o'),Pg('o',76,26,70,22,70,30),E(84,25,1.4,1.4,'d'),Ri(24,30,3.6,3.6,1.5,'w'),Ri(30,20,2.6,2.6,1.2,'w')]},
+{n:'Bunny',bg:'g',t:'g',s:[E(38,22,7,19,'w'),E(62,22,7,19,'w'),E(38,22,3.4,14,'k'),E(62,22,3.4,14,'k'),E(50,58,28,24,'w'),
+  E(40,52,3.4,4,'d'),E(60,52,3.4,4,'d'),E(50,62,4,3,'k'),Ln(50,64,46,70,2,'d'),Ln(50,64,54,70,2,'d'),E(34,64,5,3.4,'k'),E(66,64,5,3.4,'k'),
+  Pg('o',70,88,86,70,92,76),Ln(88,72,94,64,3,'G'),Ln(90,74,98,70,3,'G')]},
+{n:'Volcano',bg:'k',s:[Rc(0,30,100,55,'o'),E(20,16,12,8,'e'),E(32,12,10,8,'e'),E(46,18,12,9,'e'),E(58,10,9,7,'e'),
+  Pg('n',4,100,38,40,62,40,96,100),Pg('r',38,40,62,40,58,48,54,58,50,52,46,62,42,50),E(30,34,3,3,'r'),E(66,30,3,3,'y'),E(44,28,2.6,2.6,'y'),
+  Rc(0,88,100,100,'G'),E(14,86,8,6,'g'),E(88,86,9,6,'g')]}
+];
+function vecArt(d,n){const g=[];for(let y=0;y<n;y++){let row='';for(let x=0;x<n;x++){const px=(x+.5)*100/n,py=(y+.5)*100/n;let c=d.bg;for(const s of d.s)if(hitS(s,px,py,c))c=s.c;row+=c}g.push(row)}
+  return{n:d.n,t:d.t,g}}
+const scaleArt=(a,f)=>({n:a.n,t:a.t,g:a.g.flatMap(r=>Array(f).fill([...r].map(c=>c.repeat(f)).join('')))});
+// a one-tile frame round opaque big pictures, in a colour the picture does not use
+function framed(a){if(a.t)return a;const used=new Set(a.g.join('')),f=['p','B','d','n','e'].find(c=>!used.has(c))||'d',w=a.g[0].length;
+  return{n:a.n,g:[f.repeat(w+2),...a.g.map(r=>f+r+f),f.repeat(w+2)]}}
+// from level 31 the pictures grow: 16 tiles across, rising to 32 by about level 160
+const bigN=L=>Math.min(32,16+Math.floor((L-ARTS.length)/8));
+function artFor(L){if(L<ARTS.length)return ARTS[L];const i=L-ARTS.length,n=bigN(L),k=i%3,j=Math.floor(i/3);
+  if(k<2)return framed(vecArt(VEC[(2*j+k)%VEC.length],n));
+  const a=ARTS[j%ARTS.length],m=Math.max(a.g.length,a.g[0].length),f=Math.floor(n/m);
+  return f>=2?framed(scaleArt(a,f)):framed(procArt(L,n))}
 function picCells(art){const w=art.g[0].length,h=art.g.length,c=[...art.g.join('')];if(!art.t)return c;
   const q=[];for(let k=0;k<w*h;k++){const x=k%w,y=(k/w)|0;if((x===0||y===0||x===w-1||y===h-1)&&c[k]===art.t){c[k]='.';q.push(k)}}
   while(q.length){const k=q.pop(),x=k%w,y=(k/w)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(c[n]===art.t){c[n]='.';q.push(n)}}}
@@ -154,10 +218,23 @@ function route(k,w,h,open,dist){ // list of cells from the outer edge in to k
 // then every slot in order sends one beetle if it can.
 const GAP=.07,WAIT=3;
 function keysReach(cells,open,w,h,dist){const got=[];for(let k=0;k<w*h;k++)if(cells[k]==='K'&&!open[k]&&cost(k,w,h,open,dist)<1e9)got.push(k);return got}
-function settle(st,cells,w,h){const hasK=cells.includes('K');for(;;){let busy=false;
-  if(hasK)for(const k of keysReach(cells,st.open,w,h,distMap(w,h,st.open))){st.open[k]=1;busy=true}
+// Incremental version of the same rules for the simulations: distances and the reachable
+// tiles of each colour are updated as tiles open, so big pictures stay quick to check.
+function Reach(cells,w,h,open){
+  const dist=distMap(w,h,open),front=new Map(),me={open,dist,front};
+  const add=k=>{let s=front.get(cells[k]);if(!s)front.set(cells[k],s=new Set());s.add(k)};
+  for(let k=0;k<w*h;k++)if(!open[k]&&cost(k,w,h,open,dist)<1e9)add(k);
+  me.take=k=>{open[k]=1;const s=front.get(cells[k]);if(s)s.delete(k);const d=cost(k,w,h,open,dist);if(d>=1e9)return;dist[k]=d;const q=[k];
+    for(let i=0;i<q.length;i++){const u=q[i],x=u%w,y=(u/w)|0,du=dist[u];
+      for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;
+        if(open[n]){if(dist[n]<0||dist[n]>du+1){dist[n]=du+1;q.push(n)}}else add(n)}}};
+  me.pick=c=>{const s=front.get(c);let best=-1,bc=1e9;if(s)for(const k of s){const v=cost(k,w,h,open,dist);if(v<bc||(v===bc&&k<best)){bc=v;best=k}}return best};
+  me.keys=()=>{const s=front.get('K');return s?[...s]:[]};
+  return me}
+function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open)),hasK=cells.includes('K');for(;;){let busy=false;
+  if(hasK)for(const k of R.keys()){R.take(k);busy=true}
   for(let i=0;i<st.slots.length;i++){const b=st.slots[i];if(!b)continue;if(b.wait>0){b.wait--;busy=true;continue}
-    const k=pick(b.c,cells,st.open,w,h);if(k>=0){st.open[k]=1;b.n--;busy=true}if(b.n===0)st.slots[i]=null}
+    const k=R.pick(b.c);if(k>=0){R.take(k);b.n--;busy=true}if(b.n===0)st.slots[i]=null}
   if(!busy)return}}
 function playable(order,cells,w,h,ns){const st={open:openFrom(cells),slots:Array(ns).fill(null)};let press=0,peak=0;
   for(const b of order){const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
@@ -179,15 +256,15 @@ function build(L){
     const inner=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x,c=cells[k];if(c!==bg&&c!=='.'&&cells[k-1]===c&&cells[k+1]===c&&cells[k-w]===c&&cells[k+w]===c)inner.push(k)}
     for(let g=0;keys.length<nk&&g<300;g++){const k=inner.length&&g<200?inner[Math.floor(r()*inner.length)]:(1+Math.floor(r()*Math.max(1,h-3)))*w+1+Math.floor(r()*Math.max(1,w-2)),x=k%w,y=(k/w)|0;
       if(cells[k]!=='K'&&keys.every(q=>Math.abs(q%w-x)+Math.abs(((q/w)|0)-y)>3)){cells[k]='K';keys.push(k)}}
-    const open=openFrom(cells),seq=[];
-    const grab=op=>{for(;;){const ks=keysReach(cells,op,w,h,distMap(w,h,op));if(!ks.length)return;for(const k of ks)op[k]=1}};
-    const sim=(c,cap,op)=>{let n=0;grab(op);while(n<cap){const k=pick(c,cells,op,w,h);if(k<0)break;op[k]=1;n++;grab(op)}return n};
+    const main=Reach(cells,w,h,openFrom(cells)),open=main.open,seq=[];
+    const grab=X=>{for(;;){const ks=X.keys();if(!ks.length)return;for(const k of ks)X.take(k)}};
+    const sim=(c,cap,X)=>{let n=0;grab(X);while(n<cap){const k=X.pick(c);if(k<0)break;X.take(k);n++;grab(X)}return n};
     for(let guard=0;cells.some((c,k)=>c!=='K'&&!open[k])&&guard<5000;guard++){
       const cols=[...new Set(cells.filter((c,k)=>c!=='K'&&!open[k]))];
-      const opts=cols.map(c=>[c,sim(c,1e9,open.slice())]).filter(o=>o[1]>0);if(!opts.length)return null;
+      const opts=cols.map(c=>[c,sim(c,1e9,Reach(cells,w,h,open.slice()))]).filter(o=>o[1]>0);if(!opts.length)return null;
       const[c,k]=opts[Math.floor(r()*opts.length)];
       let n=Math.min(k,lo+Math.floor(r()*(hi-lo+1)));if(k-n>0&&k-n<lo)n=k;
-      sim(c,n,open);seq.push({c,n,i:seq.length})}
+      sim(c,n,main);seq.push({c,n,i:seq.length})}
     // columns are queues; blockers are mixed in, and every candidate is played through
     let order=seq,best=playable(seq,cells,w,h,S.slots);const p=L<2?.15:L<6?.35:.55,dmax=L<3?3:L<8?6:10;
     for(let a=0;a<60;a++){const o=seq.slice();
@@ -389,9 +466,13 @@ function draw(){
     ctx.strokeStyle='#6a5689';ctx.lineWidth=Math.max(2,cs*.12);ctx.stroke()}
   // tiles
   for(let k=0;k<w*h;k++){if(G.gone[k])continue;const x=bx+(k%w)*cs,y=by+((k/w)|0)*cs,c=PAL[G.cells[k]];
-    if(G.cells[k]==='K'){ctx.fillStyle='#5a4a78';rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();drawKey(x+cs/2,y+cs/2,cs*1.05,keyCol(k));continue}
+    if(G.cells[k]==='K'){ctx.fillStyle='#5a4a78';rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();continue}
     ctx.fillStyle=c;rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+cs*.16,y+cs*.14,cs*.48,cs*.11)}
+  // keys on top, never smaller than a fingertip-sized badge, so they stand out on big pictures
+  for(const k of G.keys)if(!G.gone[k]){const x=bx+(k%w+.5)*cs,y=by+(((k/w)|0)+.5)*cs,r=Math.max(cs*.55,11);
+    ctx.fillStyle='#1e1629';ctx.beginPath();ctx.arc(x,y,r+2,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    drawKey(x,y,r*1.9,keyCol(k))}
   for(let k=0;k<w*h;k++)if(G.pop[k]>0){const x=bx+(k%w+.5)*cs,y=by+(((k/w)|0)+.5)*cs,p=G.pop[k];ctx.strokeStyle=`rgba(255,255,255,${p*.7})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,cs*(.6-p*.3),0,7);ctx.stroke()}
   // beetles
   for(const a of G.ants){const p=a.pts[a.seg],q=a.pts[a.seg+1]||p,x=p[0]+(q[0]-p[0])*a.u,y=p[1]+(q[1]-p[1])*a.u;
@@ -465,7 +546,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 start(Math.min(save.cur,save.best));
 requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.MM={ARTS,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
+window.MM={ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
 }
 </script>
 </body>
