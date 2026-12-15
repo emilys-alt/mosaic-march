@@ -237,8 +237,8 @@ function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open)),hasK
     const k=R.pick(b.c);if(k>=0){R.take(k);b.n--;busy=true}if(b.n===0)st.slots[i]=null}
   if(!busy)return}}
 function playable(order,cells,w,h,ns){const st={open:openFrom(cells),slots:Array(ns).fill(null)};let press=0,peak=0;
-  for(const b of order){const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
-    st.slots[i]={c:b.c,n:b.n,wait:WAIT};settle(st,cells,w,h);
+  for(const b of order){if(b.head)continue;const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
+    st.slots[i]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const j=st.slots.indexOf(null);if(j<0)return -1;st.slots[j]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,cells,w,h);
     const u=st.slots.filter(Boolean).length;press+=u;peak=Math.max(peak,u)}
   return st.open.every(x=>x)?press+peak*4:-1}
 // ---------- level builder: plays the level through to prove a solution exists ----------
@@ -278,11 +278,16 @@ function build(L){
         const cand=order.map((b,i)=>i).filter(i=>i>when[k]&&i<=when[k]+6&&order[i].lock==null);if(!cand.length)return null;
         order[cand[Math.floor(r()*cand.length)]].lock=k}
       if(playable(order,cells,w,h,S.slots)<0)return null}
+    const np=L<24?0:L<50?1:L<100?2:3;
+    for(let t=0,made=0;made<np&&t<40;t++){const i=Math.floor(r()*(order.length-1)),a=order[i],b=order[i+1];
+      if(a.lock!=null||b.lock!=null||a.tail||a.head||b.tail||b.head||a.c===b.c)continue;
+      a.tail=b;b.head=a;if(playable(order,cells,w,h,S.slots)<0){a.tail=b.head=undefined}else made++}
     const C=Math.min(S.cols,seq.length),qs=[...Array(C)].map(()=>[]);
-    for(const b of order){let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;b.col=a;b.row=qs[a].length;qs[a].push(b)}
+    for(const b of order){if(b.head)continue;let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;
+      for(const x of b.tail?[b,b.tail]:[b]){x.col=a;x.row=qs[a].length;qs[a].push(x)}}
     const R=Math.max(...qs.map(q=>q.length)),grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
     // a few hidden cubes: one per level at first, building up slowly to at most five
-    if(S.hidden){const cand=seq.filter(b=>b.lock==null),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
+    if(S.hidden){const cand=seq.filter(b=>b.lock==null&&!b.head&&!b.tail),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
       for(let i=cand.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
       cand.slice(0,Math.min(cap,Math.max(1,Math.round(cand.length*.15)))).forEach(b=>b.hidden=true)}
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
@@ -313,11 +318,14 @@ let lastTick=0;
 function tapCube(b){
   if(G.front&&b.row>0){b.shake=.4;G.msg={t:1.6,s:'Only the front row can be tapped'};tone(170,.15,'square',.04);return}
   if(isLocked(b)){b.shake=.4;G.msg={t:1.8,s:'Padlocked: free the matching key on the board'};tone(170,.15,'square',.04);return}
-  const i=G.slots.indexOf(null);
-  if(i<0){b.shake=.4;G.msg={t:1.6,s:`All ${G.slots.length} slots are busy`};tone(170,.15,'square',.04);return}
-  G.grid[b.row][b.col]=null;b.hidden=false;b.wait=WAIT;b.fx=LY.tx(b.col);b.fy=LY.ty(b.row);b.fl=1;
-  if(G.front)for(let y=b.row+1;y<G.R;y++){const c=G.grid[y][b.col];if(c){G.grid[y-1][b.col]=c;G.grid[y][b.col]=null;c.row=y-1;c.slide=1}}
-  G.slots[i]=b;G.taps++;tone(392+G.taps%5*40,.1,'sine',.06);paintBoost()}
+  const free=G.slots.filter(x=>!x).length;
+  if(!free){b.shake=.4;G.msg={t:1.6,s:`All ${G.slots.length} slots are busy`};tone(170,.15,'square',.04);return}
+  if(b.tail&&free<2){b.shake=.4;b.tail.shake=.4;G.msg={t:1.8,s:'Linked cubes need two free slots'};tone(170,.15,'square',.04);return}
+  for(const x of b.tail?[b,b.tail]:[b]){const i=G.slots.indexOf(null);
+    G.grid[x.row][x.col]=null;x.hidden=false;x.wait=WAIT;x.fx=LY.tx(x.col);x.fy=LY.ty(x.row);x.fl=1;G.slots[i]=x}
+  const col=b.col,q=[];for(let y=0;y<G.R;y++)if(G.grid[y][col])q.push(G.grid[y][col]);
+  for(let y=0;y<G.R;y++){const c=q[y]||null;G.grid[y][col]=c;if(c&&c.row!==y){c.row=y;c.slide=1}}
+  G.taps++;tone(392+G.taps%5*40,.1,'sine',.06);paintBoost()}
 // ---------- helpers (free, one of each per level) ----------
 function trayCols(){return[...Array(G.C)].map((_,c)=>{const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][c])q.push(G.grid[y][c]);return q})}
 function setTray(qs){G.R=Math.max(1,...qs.map(q=>q.length));G.grid=[...Array(G.R)].map((_,y)=>qs.map(q=>q[y]||null));
@@ -328,24 +336,26 @@ function winsFrontRow(qs){ // a sensible player taps a front cube whose colour c
   for(let g=0;g<999;g++){if(!q.some(x=>x.length))break;const fr=q.map((x,i)=>x.length&&!(x[0].lock!=null&&!st.open[x[0].lock])?i:-1).filter(i=>i>=0);if(!fr.length)return false;
     const fi=st.slots.indexOf(null);if(fi<0)return false;const dist=distMap(G.w,G.h,st.open);
     let ci=fr.find(i=>pick(q[i][0].c,G.cells,st.open,G.w,G.h,dist)>=0);if(ci===undefined)ci=fr[0];
-    const b=q[ci].shift();st.slots[fi]={c:b.c,n:b.n,wait:WAIT};settle(st,G.cells,G.w,G.h)}
+    const b=q[ci].shift();st.slots[fi]={c:b.c,n:b.n,wait:WAIT};
+    if(b.tail){q[ci].shift();const fj=st.slots.indexOf(null);if(fj<0)return false;st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
   return st.open.every(x=>x)}
 function doShuffle(){
   const cubes=trayCols().flat();if(cubes.length<2||!G.boost.shuf)return;
-  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.forEach((b,i)=>qs[i%G.C].push(b));return qs};
+  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.filter(b=>!b.head).forEach((b,i)=>{qs[i%G.C].push(b);if(b.tail)qs[i%G.C].push(b.tail)});return qs};
   let pickQs=null;
-  for(let a=0;a<120&&!pickQs;a++){const l=cubes.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  for(let a=0;a<120&&!pickQs;a++){const l=cubes.filter(b=>!b.head);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
     const qs=deal(l);if(winsFrontRow(qs))pickQs=qs}
   if(!pickQs){ // fall back: find a winning order with free choice, then lay it out front to back
-    const st=simFrom(),left=cubes.slice(),ord=[];settle(st,G.cells,G.w,G.h);
+    const st=simFrom(),left=cubes.filter(b=>!b.head),ord=[];settle(st,G.cells,G.w,G.h);
     while(left.length){const fi=st.slots.indexOf(null);if(fi<0)break;const dist=distMap(G.w,G.h,st.open);
       const free=b=>b.lock==null||st.open[b.lock];let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
-      st.slots[fi]={c:b.c,n:b.n,wait:WAIT};settle(st,G.cells,G.w,G.h)}
+      st.slots[fi]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const fj=st.slots.indexOf(null);if(fj>=0)st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
     pickQs=deal(ord.concat(left))}
   setTray(pickQs);for(const b of cubes)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
 function clearColour(c){
   for(let k=0;k<G.w*G.h;k++)if(G.cells[k]===c&&!G.open[k]){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
     if(Math.random()<.5)burst(LY.bx+(k%G.w+.5)*LY.cs,LY.by+(((k/G.w)|0)+.5)*LY.cs,c,3)}
+  for(const b of trayCols().flat())if(b.c===c){if(b.tail)b.tail.head=undefined;if(b.head)b.head.tail=undefined;b.tail=b.head=undefined}
   setTray(trayCols().map(q=>q.filter(b=>b.c!==c)));
   G.slots=G.slots.map(b=>b&&b.c===c?null:b);
   refresh();G.picking=false;G.boost.clr--;G.msg={t:1.4,s:'Colour cleared'};tone(330,.3,'triangle',.07);tone(660,.3,'triangle',.06,.1);paintBoost()}
@@ -366,7 +376,7 @@ function collectKeys(){if(!G.keys.length)return;const ks=keysReach(G.cells,G.ope
     G.flyKeys.push({x:LY.bx+(k%G.w+.5)*LY.cs,y:LY.by+(((k/G.w)|0)+.5)*LY.cs,b:cube,t:0,col:keyCol(k)});
     G.msg={t:1.6,s:'Key found: a padlock opens'};tone(880,.12,'triangle',.07);tone(1320,.18,'triangle',.06,.1)}
   if(ks.length)refresh()}
-const tappable=()=>G.grid[0]?G.grid[0].filter(b=>b&&!isLocked(b)):[];
+const tappable=()=>G.grid[0]?G.grid[0].filter(b=>b&&!isLocked(b)&&G.slots.filter(x=>!x).length>=(b.tail?2:1)):[];
 function spawn(b){
   const k=pick(b.c,G.cells,G.open,G.w,G.h,G.dist);if(k<0)return false;
   const path=route(k,G.w,G.h,G.open,G.dist);
@@ -491,6 +501,12 @@ function draw(){
     const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.12;
     ctx.globalAlpha=back?.6:1;
     drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!b.hidden&&!isLocked(b)&&G.can[b.c]&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+  // chains between linked cubes
+  for(const row of G.grid)for(const b of row){if(!b||!b.tail||b.row>1||G.grid[b.row+1]?.[b.col]!==b.tail)continue;
+    const x=LY.tx(b.col),y0=LY.ty(b.row)+(b.slide||0)**2*LY.ts*1.12,y1=LY.ty(b.row+1)+(b.tail.slide||0)**2*LY.ts*1.12,s=LY.ts;
+    for(const[dy,rot]of[[-.24,0],[0,1],[.24,0]]){const y=(y0+y1)/2+dy*s;ctx.lineWidth=Math.max(6,s*.13);ctx.strokeStyle='#1e1629';
+      ctx.beginPath();rot?ctx.ellipse(x,y,s*.07,s*.17,0,0,7):ctx.ellipse(x,y,s*.18,s*.1,0,0,7);ctx.stroke();
+      ctx.lineWidth=Math.max(3,s*.065);ctx.strokeStyle='#e9d9a8';ctx.stroke()}}
   // keys flying to their padlocks
   for(const f of G.flyKeys){let tx=f.x,ty=f.y-60;if(f.b){const si=G.slots.indexOf(f.b);if(si>=0){tx=LY.sx(si);ty=LY.sy}else if(G.grid[f.b.row]&&G.grid[f.b.row][f.b.col]===f.b){tx=LY.tx(f.b.col);ty=LY.ty(f.b.row)}}
     const e=1-(1-f.t)**2;drawKey(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e-Math.sin(f.t*Math.PI)*60,cs*1.3,f.col)}
@@ -505,6 +521,7 @@ function draw(){
   else if(!hint&&G.L===7&&G.taps<2)hint='A ? cube shows its colour once it reaches a slot';
   else if(!hint&&G.L===9&&G.taps<3)hint='Clear around the key to open the matching padlock';
   else if(!hint&&G.L===19&&G.taps<2)hint='Two keys this time: blue and gold, each with its own padlock';
+  else if(!hint&&G.L===24&&G.taps<3)hint='Chained cubes leave together: keep two slots free';
   else if(!hint&&G.L===17&&G.taps<2)hint='Two nests: beetles leave from the closer one';
   if(hint){const y=LY.sy-LY.ss*.5-16;ctx.font='600 15px Fredoka,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const tw2=Math.min(W-16,ctx.measureText(hint).width+24);ctx.fillStyle='rgba(20,14,32,.88)';rr(W/2-tw2/2,y-14,tw2,28,14);ctx.fill();ctx.fillStyle='#ffc94a';ctx.fillText(hint,W/2,y+1)}}
 // ---------- input ----------
