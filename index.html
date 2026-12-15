@@ -144,41 +144,58 @@ function route(k,w,h,open,dist){ // list of cells from the bottom edge up to k
   const p=[k];while(cur>=0){p.push(cur);if(dist[cur]===0)break;const cx=cur%w,cy=(cur/w)|0;let nx2=-1;
     for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(open[n]&&dist[n]===dist[cur]-1){nx2=n;break}}cur=nx2}
   return p.reverse()}
-// Same tick rules as the game: each tick, every slot in order sends one beetle if it can.
+// Same tick rules as the game: each tick, keys that beetles could reach are picked up,
+// then every slot in order sends one beetle if it can.
 const GAP=.07,WAIT=3;
-function settle(st,cells,w,h){for(;;){let busy=false;
+function keysReach(cells,open,w,h,dist){const got=[];for(let k=0;k<w*h;k++)if(cells[k]==='K'&&!open[k]&&cost(k,w,h,open,dist)<1e9)got.push(k);return got}
+function settle(st,cells,w,h){const hasK=cells.includes('K');for(;;){let busy=false;
+  if(hasK)for(const k of keysReach(cells,st.open,w,h,distMap(w,h,st.open))){st.open[k]=1;busy=true}
   for(let i=0;i<st.slots.length;i++){const b=st.slots[i];if(!b)continue;if(b.wait>0){b.wait--;busy=true;continue}
     const k=pick(b.c,cells,st.open,w,h);if(k>=0){st.open[k]=1;b.n--;busy=true}if(b.n===0)st.slots[i]=null}
   if(!busy)return}}
 function playable(order,cells,w,h,ns){const st={open:new Uint8Array(w*h),slots:Array(ns).fill(null)};let press=0,peak=0;
-  for(const b of order){const i=st.slots.indexOf(null);if(i<0)return -1;st.slots[i]={c:b.c,n:b.n,wait:WAIT};settle(st,cells,w,h);
+  for(const b of order){const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
+    st.slots[i]={c:b.c,n:b.n,wait:WAIT};settle(st,cells,w,h);
     const u=st.slots.filter(Boolean).length;press+=u;peak=Math.max(peak,u)}
   return st.open.every(x=>x)?press+peak*4:-1}
 // ---------- level builder: plays the level through to prove a solution exists ----------
-function build(L){const front=true;
-  const art=artFor(L),w=art.g[0].length,h=art.g.length,cells=[...art.g.join('')],S=sched(L),r=rng(L*7919+13);
+function build(L){
+  const art=artFor(L),w=art.g[0].length,h=art.g.length,S=sched(L),r=rng(L*7919+13);
   const T=w*h,lo=L<1?2:L<2?3:Math.max(3,Math.round(T/30)),hi=L<1?5:L<2?8:Math.max(lo+3,Math.round(T/11));
-  const open=new Uint8Array(T),seq=[];
-  const sim=(c,cap,op)=>{let n=0;while(n<cap){const k=pick(c,cells,op,w,h);if(k<0)break;op[k]=1;n++}return n};
-  let left=T,guard=0;
-  while(left>0&&guard++<5000){
-    const cols=[...new Set(cells.filter((c,k)=>!open[k]))];
-    const opts=cols.map(c=>[c,sim(c,1e9,open.slice())]).filter(o=>o[1]>0);
-    const[c,k]=opts[Math.floor(r()*opts.length)];
-    let n=Math.min(k,lo+Math.floor(r()*(hi-lo+1)));if(k-n>0&&k-n<lo)n=k;
-    sim(c,n,open);seq.push({c,n,i:seq.length});left-=n}
-  const C=Math.min(S.cols,seq.length);let R,grid;
-  let order=seq;
-  { // columns are queues; blockers are mixed in, and the result is played through to prove a win
-    let best=playable(seq,cells,w,h,S.slots);const p=L<2?.15:L<6?.35:.55,dmax=L<3?3:L<8?6:10;
+  const nk=L>=19?2:L>=9?1:0;
+  let res=null;for(let a=0;a<10&&!res;a++)res=make(a<8?nk:0);
+  return res;
+  function make(nk){
+    const cells=[...art.g.join('')],keys=[];
+    for(let g=0;keys.length<nk&&g<300;g++){const y=1+Math.floor(r()*Math.max(1,h-3)),x=1+Math.floor(r()*Math.max(1,w-2)),k=y*w+x;
+      if(cells[k]!=='K'&&keys.every(q=>Math.abs(q%w-x)+Math.abs(((q/w)|0)-y)>3)){cells[k]='K';keys.push(k)}}
+    const open=new Uint8Array(T),seq=[];
+    const grab=op=>{for(;;){const ks=keysReach(cells,op,w,h,distMap(w,h,op));if(!ks.length)return;for(const k of ks)op[k]=1}};
+    const sim=(c,cap,op)=>{let n=0;grab(op);while(n<cap){const k=pick(c,cells,op,w,h);if(k<0)break;op[k]=1;n++;grab(op)}return n};
+    for(let guard=0;cells.some((c,k)=>c!=='K'&&!open[k])&&guard<5000;guard++){
+      const cols=[...new Set(cells.filter((c,k)=>c!=='K'&&!open[k]))];
+      const opts=cols.map(c=>[c,sim(c,1e9,open.slice())]).filter(o=>o[1]>0);if(!opts.length)return null;
+      const[c,k]=opts[Math.floor(r()*opts.length)];
+      let n=Math.min(k,lo+Math.floor(r()*(hi-lo+1)));if(k-n>0&&k-n<lo)n=k;
+      sim(c,n,open);seq.push({c,n,i:seq.length})}
+    // columns are queues; blockers are mixed in, and every candidate is played through
+    let order=seq,best=playable(seq,cells,w,h,S.slots);const p=L<2?.15:L<6?.35:.55,dmax=L<3?3:L<8?6:10;
     for(let a=0;a<60;a++){const o=seq.slice();
       for(let i=1;i<o.length;i++)if(r()<p){const j=Math.max(0,i-1-Math.floor(r()*dmax));o.splice(j,0,o.splice(i,1)[0])}
       const v=playable(o,cells,w,h,S.slots);if(v>best){best=v;order=o}}
-    const qs=[...Array(C)].map(()=>[]);
+    if(best<0)return null;
+    // padlock a cube that this winning order taps soon after the key comes free
+    if(keys.length){const when={},st={open:new Uint8Array(T),slots:Array(S.slots).fill(null)};
+      order.forEach((b,i)=>{st.slots[st.slots.indexOf(null)]={c:b.c,n:b.n,wait:WAIT};settle(st,cells,w,h);for(const k of keys)if(st.open[k]&&when[k]==null)when[k]=i});
+      for(const k of keys){if(when[k]==null)return null;
+        const cand=order.map((b,i)=>i).filter(i=>i>when[k]&&i<=when[k]+6&&order[i].lock==null);if(!cand.length)return null;
+        order[cand[Math.floor(r()*cand.length)]].lock=k}
+      if(playable(order,cells,w,h,S.slots)<0)return null}
+    const C=Math.min(S.cols,seq.length),qs=[...Array(C)].map(()=>[]);
     for(const b of order){let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;b.col=a;b.row=qs[a].length;qs[a].push(b)}
-    R=Math.max(...qs.map(q=>q.length));grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
-    for(const b of seq)if(S.hidden&&r()<.3)b.hidden=true}
-  return{L,art,w,h,cells,seq,order,grid,R,C,S,front}}
+    const R=Math.max(...qs.map(q=>q.length)),grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
+    for(const b of seq)if(S.hidden&&b.lock==null&&r()<.3)b.hidden=true;
+    return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let G=null,LY={},speed=1,muted=false,AC=null,save={best:0,cur:0,bank:{shuf:1,clr:1,slot:1},block:-1};
@@ -188,7 +205,7 @@ const store=()=>{try{localStorage.setItem('mosaicmarch2',JSON.stringify(save))}c
 const WALK=9;
 function start(L){
   const B=build(L),T=B.w*B.h;
-  G=Object.assign(B,{open:new Uint8Array(T),gone:new Uint8Array(T),pop:new Float32Array(T),slots:Array(B.S.slots).fill(null),ants:[],parts:[],acc:0,boost:null,picking:false,state:'play',t:0,wt:0,msg:null,taps:0,ver:0,shownOv:false});
+  G=Object.assign(B,{open:new Uint8Array(T),gone:new Uint8Array(T),pop:new Float32Array(T),slots:Array(B.S.slots).fill(null),ants:[],parts:[],acc:0,flyKeys:[],boost:null,picking:false,state:'play',t:0,wt:0,msg:null,taps:0,ver:0,shownOv:false});
   G.left=T;refresh();save.cur=L;
   // helpers refill to one of each at levels 1, 4, 7...; spent helpers only count once the level is won
   const blk=Math.floor(L/3);let refilled=false;
@@ -205,6 +222,7 @@ let lastTick=0;
 // ---------- actions ----------
 function tapCube(b){
   if(G.front&&b.row>0){b.shake=.4;G.msg={t:1.6,s:'Only the front row can be tapped'};tone(170,.15,'square',.04);return}
+  if(isLocked(b)){b.shake=.4;G.msg={t:1.8,s:'Padlocked: free the matching key on the board'};tone(170,.15,'square',.04);return}
   const i=G.slots.indexOf(null);
   if(i<0){b.shake=.4;G.msg={t:1.6,s:`All ${G.slots.length} slots are busy`};tone(170,.15,'square',.04);return}
   G.grid[b.row][b.col]=null;b.hidden=false;b.wait=WAIT;b.fx=LY.tx(b.col);b.fy=LY.ty(b.row);b.fl=1;
@@ -217,7 +235,7 @@ function setTray(qs){G.R=Math.max(1,...qs.map(q=>q.length));G.grid=[...Array(G.R
 function simFrom(){return{open:G.open.slice(),slots:G.slots.map(b=>b?{c:b.c,n:b.n,wait:0}:null)}}
 function winsFrontRow(qs){ // a sensible player taps a front cube whose colour can eat now; true if that clears the board
   const st=simFrom(),q=qs.map(x=>x.slice());settle(st,G.cells,G.w,G.h);
-  for(let g=0;g<999;g++){const fr=q.map((x,i)=>x.length?i:-1).filter(i=>i>=0);if(!fr.length)break;
+  for(let g=0;g<999;g++){if(!q.some(x=>x.length))break;const fr=q.map((x,i)=>x.length&&!(x[0].lock!=null&&!st.open[x[0].lock])?i:-1).filter(i=>i>=0);if(!fr.length)return false;
     const fi=st.slots.indexOf(null);if(fi<0)return false;const dist=distMap(G.w,G.h,st.open);
     let ci=fr.find(i=>pick(q[i][0].c,G.cells,st.open,G.w,G.h,dist)>=0);if(ci===undefined)ci=fr[0];
     const b=q[ci].shift();st.slots[fi]={c:b.c,n:b.n,wait:WAIT};settle(st,G.cells,G.w,G.h)}
@@ -231,7 +249,7 @@ function doShuffle(){
   if(!pickQs){ // fall back: find a winning order with free choice, then lay it out front to back
     const st=simFrom(),left=cubes.slice(),ord=[];settle(st,G.cells,G.w,G.h);
     while(left.length){const fi=st.slots.indexOf(null);if(fi<0)break;const dist=distMap(G.w,G.h,st.open);
-      let i=left.findIndex(b=>pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=0;const b=left.splice(i,1)[0];ord.push(b);
+      const free=b=>b.lock==null||st.open[b.lock];let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
       st.slots[fi]={c:b.c,n:b.n,wait:WAIT};settle(st,G.cells,G.w,G.h)}
     pickQs=deal(ord.concat(left))}
   setTray(pickQs);for(const b of cubes)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
@@ -250,6 +268,15 @@ function paintBoost(){if(!G)return;const play=G.state==='play';
 bx.shuf.onclick=()=>{if(G.state==='play'){G.picking=false;doShuffle()}};
 bx.clr.onclick=()=>{if(G.state==='play'&&G.boost.clr){G.picking=!G.picking;paintBoost()}};
 bx.slot.onclick=()=>{if(G.state==='play'){G.picking=false;addSlot()}};
+const KC=['#ffc94a','#d9e2f0'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%2];
+const isLocked=b=>b.lock!=null&&!G.open[b.lock];
+function collectKeys(){if(!G.keys.length)return;const ks=keysReach(G.cells,G.open,G.w,G.h,G.dist);
+  for(const k of ks){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
+    const cube=trayCols().flat().concat(G.slots.filter(Boolean)).find(b=>b.lock===k);
+    G.flyKeys.push({x:LY.bx+(k%G.w+.5)*LY.cs,y:LY.by+(((k/G.w)|0)+.5)*LY.cs,b:cube,t:0,col:keyCol(k)});
+    G.msg={t:1.6,s:'Key found: a padlock opens'};tone(880,.12,'triangle',.07);tone(1320,.18,'triangle',.06,.1)}
+  if(ks.length)refresh()}
+const tappable=()=>G.grid[0]?G.grid[0].filter(b=>b&&!isLocked(b)):[];
 function spawn(b){
   const k=pick(b.c,G.cells,G.open,G.w,G.h,G.dist);if(k<0)return false;
   const path=route(k,G.w,G.h,G.open,G.dist);
@@ -268,7 +295,7 @@ function step(dt){
   if(G.state==='play'){
     for(const b of G.slots)if(b)b.fl=Math.max(0,b.fl-dt*5);
     G.acc+=sdt;
-    while(G.acc>=GAP){G.acc-=GAP;G.slots.forEach((b,i)=>{if(!b)return;if(b.wait>0){b.wait--;return}
+    while(G.acc>=GAP){G.acc-=GAP;collectKeys();G.slots.forEach((b,i)=>{if(!b)return;if(b.wait>0){b.wait--;return}
       if(spawn(b))b.n--;if(b.n===0){G.slots[i]=null;burst(LY.sx(i),LY.sy,b.c,5,true)}})}
   }
   const sp=WALK*LY.cs*sdt;
@@ -286,8 +313,9 @@ function step(dt){
     if(G.left===0){G.state='won';G.wt=0;[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),.25,'triangle',.07,i*.11));
       for(let i=0;i<70;i++)burst(LY.bx+Math.random()*G.w*LY.cs,LY.by+Math.random()*G.h*LY.cs,'rykbgop'[i%7],1,true);
       save.best=Math.max(save.best,G.L+1);if(Math.floor(G.L/3)===save.block)save.bank=Object.assign({},G.boost);store();G.picking=false;paintBoost()}
-    else if(!G.picking&&G.slots.every(Boolean)&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!G.can[b.c])){
+    else if(!G.picking&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!b||(!G.can[b.c]&&!b.wait))&&!(G.slots.includes(null)&&tappable().length)&&!keysReach(G.cells,G.open,G.w,G.h,G.dist).length){
       G.state='lost';G.wt=0;tone(196,.35,'sawtooth',.05);tone(147,.5,'sawtooth',.05,.18);paintBoost()}}
+  for(const f of G.flyKeys)f.t+=dt*1.5;G.flyKeys=G.flyKeys.filter(f=>f.t<1);
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}
   G.parts=G.parts.filter(p=>p.l>0);
   if(G.state!=='play'){G.wt+=dt;if(G.wt>1.1&&!G.shownOv&&!G.ants.length){G.shownOv=true;G.state==='won'?winOv():loseOv()}}}
@@ -321,6 +349,9 @@ function drawBug(x,y,s,a,col,ph,carry){
   ctx.beginPath();ctx.ellipse(-s*.06,0,s*.34,s*.29,0,0,7);ctx.fill();ctx.stroke();
   if(carry){ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.fillRect(s*.38,-s*.17,s*.34,s*.34);ctx.strokeRect(s*.38,-s*.17,s*.34,s*.34)}
   ctx.restore()}
+function drawKey(x,y,s,col){ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.fillStyle=col;ctx.strokeStyle='#1e1629';ctx.lineWidth=Math.max(1.2,s*.07);
+  ctx.beginPath();ctx.arc(-s*.2,0,s*.17,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#1e1629';ctx.beginPath();ctx.arc(-s*.2,0,s*.06,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.fillRect(-s*.05,-s*.05,s*.42,s*.1);ctx.strokeRect(-s*.05,-s*.05,s*.42,s*.1);ctx.fillRect(s*.22,s*.03,s*.08,s*.12);ctx.fillRect(s*.32,s*.03,s*.06,s*.09);ctx.restore()}
 function drawCube(x,y,s,col,label,opt){
   const hid=opt.hidden,c=hid?'#6d6880':col;
   if(opt.ring){ctx.strokeStyle='#fff';ctx.lineWidth=3;rr(x-s/2-4,y-s/2-4,s+8,s+8,s*.3);ctx.stroke()}
@@ -330,7 +361,7 @@ function drawCube(x,y,s,col,label,opt){
   const t=hid?'?':String(label);
   ctx.font=`700 ${Math.round(s*.44)}px Fredoka,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineJoin='round';ctx.lineWidth=Math.max(2,s*.12);ctx.strokeStyle='#1e1629';ctx.strokeText(t,x,y+s*.02);ctx.fillStyle='#fff';ctx.fillText(t,x,y+s*.02);
-  if(opt.locked){const lx=x+s*.34,ly=y-s*.34,u=s*.16;ctx.fillStyle='#ffc94a';ctx.strokeStyle='#1e1629';ctx.lineWidth=2;
+  if(opt.lock){ctx.fillStyle='rgba(20,14,32,.35)';rr(x-s/2,y-s/2,s,s*1.08,s*.24);ctx.fill();const lx=x+s*.28,ly=y-s*.26,u=s*.25;ctx.fillStyle=opt.lock;ctx.strokeStyle='#1e1629';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(lx,ly-u*.5,u*.6,Math.PI,0);ctx.stroke();rr(lx-u,ly-u*.4,u*2,u*1.5,u*.3);ctx.fill();ctx.stroke()}}
 function draw(){
   const{W,H,cs,bx,by}=LY;ctx.clearRect(0,0,W,H);if(!G)return;const w=G.w,h=G.h;
@@ -341,6 +372,7 @@ function draw(){
     ctx.strokeStyle='#6a5689';ctx.lineWidth=Math.max(2,cs*.12);ctx.stroke()}
   // tiles
   for(let k=0;k<w*h;k++){if(G.gone[k])continue;const x=bx+(k%w)*cs,y=by+((k/w)|0)*cs,c=PAL[G.cells[k]];
+    if(G.cells[k]==='K'){ctx.fillStyle='#5a4a78';rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();drawKey(x+cs/2,y+cs/2,cs*1.05,keyCol(k));continue}
     ctx.fillStyle=c;rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+cs*.16,y+cs*.14,cs*.48,cs*.11)}
   for(let k=0;k<w*h;k++)if(G.pop[k]>0){const x=bx+(k%w+.5)*cs,y=by+(((k/w)|0)+.5)*cs,p=G.pop[k];ctx.strokeStyle=`rgba(255,255,255,${p*.7})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,cs*(.6-p*.3),0,7);ctx.stroke()}
@@ -355,7 +387,10 @@ function draw(){
   for(const row of G.grid)for(const b of row){if(!b)continue;
     const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.14;
     ctx.globalAlpha=back?.6:1;
-    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,ring:!back&&!b.hidden&&G.can[b.c]&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!b.hidden&&!isLocked(b)&&G.can[b.c]&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+  // keys flying to their padlocks
+  for(const f of G.flyKeys){let tx=f.x,ty=f.y-60;if(f.b){const si=G.slots.indexOf(f.b);if(si>=0){tx=LY.sx(si);ty=LY.sy}else if(G.grid[f.b.row]&&G.grid[f.b.row][f.b.col]===f.b){tx=LY.tx(f.b.col);ty=LY.ty(f.b.row)}}
+    const e=1-(1-f.t)**2;drawKey(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e-Math.sin(f.t*Math.PI)*60,cs*1.3,f.col)}
   // particles
   for(const p of G.parts){ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;const s=cs*.2;ctx.fillRect(p.x-s/2,p.y-s/2,s,s)}ctx.globalAlpha=1;
   // hints
@@ -365,6 +400,8 @@ function draw(){
   else if(!hint&&G.L===1&&G.taps<2)hint='A cube waits in its slot until its beetles run out';
   else if(!hint&&G.L===3&&G.taps<2)hint='Helpers refill every 3 levels, so spend them wisely';
   else if(!hint&&G.L===7&&G.taps<2)hint='A ? cube shows its colour once it reaches a slot';
+  else if(!hint&&G.L===9&&G.taps<3)hint='Clear around the key to open the matching padlock';
+  else if(!hint&&G.L===19&&G.taps<2)hint='Two keys this time, each with its own colour';
   else if(!hint&&G.L===17&&G.taps<2)hint='Two nests: beetles leave from the closer one';
   if(hint){const y=LY.sy-LY.ss*.5-16;ctx.font='600 15px Fredoka,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const tw2=Math.min(W-16,ctx.measureText(hint).width+24);ctx.fillStyle='rgba(20,14,32,.88)';rr(W/2-tw2/2,y-14,tw2,28,14);ctx.fill();ctx.fillStyle='#ffc94a';ctx.fillText(hint,W/2,y+1)}}
 // ---------- input ----------
@@ -373,7 +410,7 @@ cv.addEventListener('pointerdown',e=>{
   if(!G||G.state!=='play')return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=LY.ts*.6;
   if(G.picking){const gx=Math.floor((x-LY.bx)/LY.cs),gy=Math.floor((y-LY.by)/LY.cs);
-    if(gx>=0&&gy>=0&&gx<G.w&&gy<G.h){const k=gy*G.w+gx;if(!G.gone[k]){const c=G.cells[k];if(G.cells.some((cc,i)=>cc===c&&!G.open[i]))clearColour(c);else G.msg={t:1.4,s:'Beetles are already on all of those'}}}
+    if(gx>=0&&gy>=0&&gx<G.w&&gy<G.h){const k=gy*G.w+gx;if(!G.gone[k]){const c=G.cells[k];if(c==='K'){G.msg={t:1.4,s:'Pick a coloured tile, not a key'};return}if(G.cells.some((cc,i)=>cc===c&&!G.open[i]))clearColour(c);else G.msg={t:1.4,s:'Beetles are already on all of those'}}}
     return}
   for(const row of G.grid)for(const b of row)if(b&&Math.abs(x-LY.tx(b.col))<h&&Math.abs(y-LY.ty(b.row))<h){tapCube(b);return}});
 // ---------- overlays ----------
@@ -381,12 +418,13 @@ const ov=document.getElementById('ov'),card=document.getElementById('card');
 function hideOv(){ov.classList.remove('on')}
 function showOv(html,binds){card.innerHTML=html;ov.classList.add('on');for(const[id,fn]of Object.entries(binds)){const el=document.getElementById(id);if(el)el.onclick=fn}const b=card.querySelectorAll('.bt');if(b.length)b[b.length-1].focus()}
 function preview(){const c=document.getElementById('pv');if(!c)return;const s=Math.max(G.w,G.h);c.width=s*10;c.height=s*10;const x=c.getContext('2d');x.fillStyle='#1b1428';x.fillRect(0,0,c.width,c.height);
-  const ox=(s-G.w)*5,oy=(s-G.h)*5;for(let k=0;k<G.w*G.h;k++){x.fillStyle=PAL[G.cells[k]];x.fillRect(ox+(k%G.w)*10,oy+Math.floor(k/G.w)*10,10,10)}}
+  const ox=(s-G.w)*5,oy=(s-G.h)*5;for(let k=0;k<G.w*G.h;k++){x.fillStyle=PAL[G.art.g[(k/G.w)|0][k%G.w]];x.fillRect(ox+(k%G.w)*10,oy+Math.floor(k/G.w)*10,10,10)}}
 function winOv(){showOv(`<h2>${esc(G.art.n)}</h2><p>Level ${G.L+1} cleared</p><canvas id="pv"></canvas><div class="btns"><button class="bt alt" id="oLv">Levels</button><button class="bt" id="oNx">Next level</button></div>`,{oNx:()=>start(G.L+1),oLv:levels});preview()}
 function loseOv(){const resume=f=>()=>{G.state='play';G.shownOv=false;hideOv();f();paintBoost()};
-  const hb=(G.boost.slot?'<button class="bt alt" id="oSl">Use extra slot</button>':'')+(G.boost.clr?'<button class="bt alt" id="oCc">Clear a colour</button>':'');
-  showOv(`<h2>Jammed</h2><p>All ${G.slots.length} slots are full and none of those colours can reach a tile.${hb?' You can still use a helper.':''}</p><div class="btns">${hb}<button class="bt alt" id="oLv">Levels</button><button class="bt" id="oRt">Try again</button></div>`,
-  {oRt:()=>start(G.L),oLv:levels,oSl:resume(addSlot),oCc:resume(()=>{G.picking=true})})}
+  const full=G.slots.every(Boolean);
+  const hb=(!full&&G.boost.shuf?'<button class="bt alt" id="oSh">Shuffle tray</button>':'')+(G.boost.slot?'<button class="bt alt" id="oSl">Use extra slot</button>':'')+(G.boost.clr?'<button class="bt alt" id="oCc">Clear a colour</button>':'');
+  showOv(`<h2>${full?'Jammed':'Stuck'}</h2><p>${full?`All ${G.slots.length} slots are full and none of those colours can reach a tile.`:'Every cube you can tap is padlocked, and nothing can dig towards a key.'}${hb?' You can still use a helper.':''}</p><div class="btns">${hb}<button class="bt alt" id="oLv">Levels</button><button class="bt" id="oRt">Try again</button></div>`,
+  {oRt:()=>start(G.L),oLv:levels,oSh:resume(doShuffle),oSl:resume(addSlot),oCc:resume(()=>{G.picking=true})})}
 function levels(){const n=Math.max(20,save.best+1);let h='';
   for(let i=0;i<n;i++)h+=`<button data-l="${i}" class="${i<save.best?'done':''} ${G&&i===G.L?'cur':''}" ${i>save.best?'disabled':''}>${i+1}</button>`;
   showOv(`<h2>Levels</h2><p>Beat a level to unlock the next. They carry on forever. Helpers refill to one of each every 3 levels; ${G?`next refill at level ${G.nextRefill}`:''}.</p><div class="grid">${h}</div><div class="btns"><button class="bt" id="oCl">Close</button></div>`,{oCl:()=>{if(G&&G.state!=='play')start(G.L);else hideOv()}});
