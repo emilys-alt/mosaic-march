@@ -167,7 +167,11 @@ function build(L){
   return res;
   function make(nk){
     const cells=[...art.g.join('')],keys=[];
-    for(let g=0;keys.length<nk&&g<300;g++){const y=1+Math.floor(r()*Math.max(1,h-3)),x=1+Math.floor(r()*Math.max(1,w-2)),k=y*w+x;
+    // keys go inside a shape of the picture (all four neighbours the same colour, not the background), away from the bottom
+    const edge=[];for(let x=0;x<w;x++)edge.push(cells[x],cells[(h-1)*w+x]);for(let y=0;y<h;y++)edge.push(cells[y*w],cells[y*w+w-1]);
+    const bg=[...new Set(edge)].sort((a,b)=>edge.filter(c=>c===b).length-edge.filter(c=>c===a).length)[0];
+    const inner=[];for(let y=1;y<h-2;y++)for(let x=1;x<w-1;x++){const k=y*w+x,c=cells[k];if(c!==bg&&cells[k-1]===c&&cells[k+1]===c&&cells[k-w]===c&&cells[k+w]===c)inner.push(k)}
+    for(let g=0;keys.length<nk&&g<300;g++){const k=inner.length&&g<200?inner[Math.floor(r()*inner.length)]:(1+Math.floor(r()*Math.max(1,h-3)))*w+1+Math.floor(r()*Math.max(1,w-2)),x=k%w,y=(k/w)|0;
       if(cells[k]!=='K'&&keys.every(q=>Math.abs(q%w-x)+Math.abs(((q/w)|0)-y)>3)){cells[k]='K';keys.push(k)}}
     const open=new Uint8Array(T),seq=[];
     const grab=op=>{for(;;){const ks=keysReach(cells,op,w,h,distMap(w,h,op));if(!ks.length)return;for(const k of ks)op[k]=1}};
@@ -268,7 +272,7 @@ function paintBoost(){if(!G)return;const play=G.state==='play';
 bx.shuf.onclick=()=>{if(G.state==='play'){G.picking=false;doShuffle()}};
 bx.clr.onclick=()=>{if(G.state==='play'&&G.boost.clr){G.picking=!G.picking;paintBoost()}};
 bx.slot.onclick=()=>{if(G.state==='play'){G.picking=false;addSlot()}};
-const KC=['#ffc94a','#d9e2f0'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%2];
+const KC=['#5aa9ff','#ffc94a'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%2];
 const isLocked=b=>b.lock!=null&&!G.open[b.lock];
 function collectKeys(){if(!G.keys.length)return;const ks=keysReach(G.cells,G.open,G.w,G.h,G.dist);
   for(const k of ks){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
@@ -401,7 +405,7 @@ function draw(){
   else if(!hint&&G.L===3&&G.taps<2)hint='Helpers refill every 3 levels, so spend them wisely';
   else if(!hint&&G.L===7&&G.taps<2)hint='A ? cube shows its colour once it reaches a slot';
   else if(!hint&&G.L===9&&G.taps<3)hint='Clear around the key to open the matching padlock';
-  else if(!hint&&G.L===19&&G.taps<2)hint='Two keys this time, each with its own colour';
+  else if(!hint&&G.L===19&&G.taps<2)hint='Two keys this time: blue and gold, each with its own padlock';
   else if(!hint&&G.L===17&&G.taps<2)hint='Two nests: beetles leave from the closer one';
   if(hint){const y=LY.sy-LY.ss*.5-16;ctx.font='600 15px Fredoka,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const tw2=Math.min(W-16,ctx.measureText(hint).width+24);ctx.fillStyle='rgba(20,14,32,.88)';rr(W/2-tw2/2,y-14,tw2,28,14);ctx.fill();ctx.fillStyle='#ffc94a';ctx.fillText(hint,W/2,y+1)}}
 // ---------- input ----------
