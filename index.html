@@ -40,7 +40,7 @@ canvas#cv{flex:1 1 0;min-height:0;height:0;width:100%;display:block;touch-action
 .bt.alt{background:#55447a;color:var(--ink)}
 .bar{display:flex;gap:10px;justify-content:center;padding:6px 12px 8px}
 .bo{position:relative;flex:1;max-width:132px;height:52px;border-radius:16px;background:#3d2f57;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;line-height:1.1;white-space:nowrap;padding:0 6px}
-@media(max-width:380px){.bo{font-size:13px}.bo svg{width:18px;height:18px}}
+@media(max-width:400px){.bo{font-size:14px}.bo svg{display:none}}
 .bo svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bo b{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#2a1f3d;font-size:13px;line-height:22px}
 .bo:disabled{opacity:.35;cursor:default}.bo.on{background:var(--acc);color:#2a1f3d}.bo.on b{background:#2a1f3d;color:var(--acc)}
@@ -330,17 +330,17 @@ function layout(){
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!G)return;
   const W=r.width,H=r.height,pad=12,C=G.C,R=G.R;
-  let ts=Math.min(56,(W-2*pad)/C*.78);const trayH0=R*ts*1.14+10;
-  if(trayH0>H*.34)ts=(H*.34-10)/(R*1.14);
-  const trayH=R*ts*1.14+10,slH=Math.min(78,H*.11),bA=H-trayH-slH-pad*2;
+  const VR=Math.min(R,3); // only the front three rows are drawn; deeper ones show as +N
+  let ts=Math.min(66,(W-2*pad)/C*.8);if(VR*ts*1.12+26>H*.36)ts=(H*.36-26)/(VR*1.12);
+  const trayH=VR*ts*1.12+26,slH=Math.min(78,H*.11),bA=H-trayH-slH-pad*2;
   const cs=Math.min((W-2*pad)/G.w,bA/(G.h+1.9),36);
   const bx=(W-G.w*cs)/2,by=pad+(bA-(G.h+1.9)*cs)/2+cs*.15;
   const ns=G.slots.length,ss=Math.min(60,(W-2*pad)/ns-10,slH*.86),sy=pad+bA+slH/2;
-  const tw=Math.min((W-2*pad)/C,ts*1.35),ty0=pad+bA+slH+ts*.6;
+  const tw=Math.min((W-2*pad)/C,ts*1.3),ty0=pad+bA+slH+ts*.6;
   const ny=by+G.h*cs+cs*1.25,nests=G.S.nests===2&&G.w>=8?[{x:bx+G.w*cs*.25,y:ny},{x:bx+G.w*cs*.75,y:ny}]:[{x:bx+G.w*cs*.5,y:ny}];
   LY={W,H,cs,bx,by,ss,sy,ts,nests,
     sx:i=>W/2+(i-(ns-1)/2)*(ss+10),
-    tx:c=>W/2+(c-(C-1)/2)*tw,ty:r=>ty0+r*ts*1.14}}
+    tx:c=>W/2+(c-(C-1)/2)*tw,ty:r=>ty0+r*ts*1.12}}
 // ---------- drawing ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function drawBug(x,y,s,a,col,ph,carry){
@@ -388,8 +388,10 @@ function draw(){
     if(!b){ctx.strokeStyle='#5d4b7a';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);return}
     const e=b.fl*b.fl,cx=x+(b.fx-x)*e,cy=y+(b.fy-y)*e;drawCube(cx,cy,s*.78,PAL[b.c],b.n,{})});
   // tray
-  for(const row of G.grid)for(const b of row){if(!b)continue;
-    const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.14;
+  for(let c=0;c<G.C;c++){let n=0;for(let y=3;y<G.R;y++)if(G.grid[y][c])n++;
+    if(n){ctx.font='600 14px Fredoka,system-ui';ctx.fillStyle='rgba(251,243,228,.75)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+'+n,LY.tx(c),LY.ty(2)+LY.ts*.78)}}
+  for(const row of G.grid)for(const b of row){if(!b||b.row>2)continue;
+    const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.12;
     ctx.globalAlpha=back?.6:1;
     drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!b.hidden&&!isLocked(b)&&G.can[b.c]&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
   // keys flying to their padlocks
