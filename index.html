@@ -217,7 +217,68 @@ const VEC=[
   Rc(36,24,40,40,'b'),Rc(48,22,52,40,'y'),Rc(60,24,64,40,'r'),E(38,19,2.8,4,'o'),E(50,17,2.8,4,'o'),E(62,19,2.8,4,'o')]},
 {n:'Red car',bg:'s',s:[E(14,14,8,8,'y'),E(70,16,12,5,'w'),E(80,12,8,5,'w'),E(70,74,40,14,'g'),E(14,76,30,10,'G'),Rc(0,74,100,100,'e'),
   Rc(6,88,20,91,'w'),Rc(40,88,54,91,'w'),Rc(74,88,88,91,'w'),Rc(8,52,92,74,'r'),Pg('r',22,52,36,28,66,28,80,52),
-  Pg('c',31,51,40,34,50,34,50,51),Pg('c',55,51,55,34,64,34,73,51),E(89,58,3.5,3.5,'y'),E(28,74,10,10,'d'),E(72,74,10,10,'d'),E(28,74,4.5,4.5,'e'),E(72,74,4.5,4.5,'e')]}
+  Pg('c',31,51,40,34,50,34,50,51),Pg('c',55,51,55,34,64,34,73,51),E(89,58,3.5,3.5,'y'),E(28,74,10,10,'d'),E(72,74,10,10,'d'),E(28,74,4.5,4.5,'e'),E(72,74,4.5,4.5,'e')]},
+{n:'Elephant',bg:'c',s:[E(84,16,8,8,'y'),Rc(0,86,100,100,'g'),E(58,60,30,22,'e'),Rc(36,70,46,90,'e'),Rc(52,72,62,90,'e'),Rc(70,72,80,90,'e'),Ln(88,58,94,70,2.6,'e'),
+  E(32,44,18,17,'e'),E(46,42,12,15,'e'),E(46,42,8,11,'k'),E(28,40,2.6,2.6,'d'),Ln(20,50,14,76,8,'e'),Ln(14,76,20,84,6,'e'),Ln(24,56,30,62,3.4,'w')]},
+{n:'Pirate ship',bg:'s',s:[E(18,14,10,5,'w'),E(80,20,9,4,'w'),Rc(0,74,100,100,'b'),Rc(0,74,100,77,'c'),Ln(50,64,50,8,3.4,'n'),
+  Pg('w',47,18,47,56,20,56),Pg('w',53,14,53,46,78,46),Pg('d',50,6,63,9,50,12),Pg('n',12,62,88,62,78,82,22,82),Rc(16,64,84,68,'y',{on:'n'}),
+  E(36,74,3,3,'d'),E(50,74,3,3,'d'),E(64,74,3,3,'d'),Rc(0,88,100,91,'c')]},
+{n:'Windmill',bg:'s',s:[E(16,14,10,5,'w'),E(84,22,9,4,'w'),Rc(0,74,100,100,'g'),Rc(0,88,100,100,'y'),Pg('w',40,76,60,76,56,34,44,34),Pg('r',40,36,50,22,60,36),
+  E(50,76,4,8,'n',{y1:76}),E(50,52,3.4,3.4,'c'),Ln(50,32,20,8,7,'n'),Ln(50,32,80,8,7,'n'),Ln(50,32,22,58,7,'n'),Ln(50,32,78,58,7,'n'),E(50,32,4.5,4.5,'d')]},
+{n:'Dinosaur',bg:'c',s:[E(16,16,10,5,'w'),Rc(0,86,100,100,'y'),Pg('g',28,56,4,78,32,72),E(50,62,26,18,'g'),Ln(66,56,74,30,12,'g'),E(78,26,12,9,'g'),
+  E(81,23,2.6,2.6,'d'),Ln(82,30,90,30,2,'d'),Rc(36,72,46,90,'g'),Rc(56,72,66,90,'g'),E(52,70,16,7,'y',{on:'g'}),
+  Pg('G',30,48,36,38,42,46),Pg('G',42,45,48,34,54,44),Pg('G',54,44,60,34,64,46),Pg('G',63,40,70,30,72,40)]},
+{n:'Cat in a box',bg:'k',s:[E(50,46,18,15,'o'),Pg('o',34,40,36,22,46,34),Pg('o',66,40,64,22,54,34),Pg('w',37,35,38,27,43,33),Pg('w',63,35,62,27,57,33),
+  E(43,44,2.8,3.6,'d'),E(57,44,2.8,3.6,'d'),Pg('k',47,50,53,50,50,53),Rc(20,56,80,92,'n'),Pg('n',20,56,8,46,22,44,30,56),Pg('n',80,56,92,46,78,44,70,56),
+  Rc(46,60,54,92,'y',{on:'n'}),E(40,58,5,4,'o'),E(60,58,5,4,'o')]},
+{n:'Fish bowl',bg:'y',s:[Rc(0,84,100,100,'n'),E(50,56,32,30,'w'),E(50,58,30,27,'c',{y0:38}),E(50,28,17,4,'w'),
+  Ln(66,84,64,64,3.4,'G'),Ln(72,84,74,68,3.4,'G'),E(40,80,4.5,2.6,'e'),E(56,81,4.5,2.6,'k'),E(48,82,4.5,2.6,'y'),
+  E(46,58,10,6,'o'),Pg('o',37,58,28,51,28,65),E(51,56,2,2,'d'),Ri(58,46,2.8,2.8,1.3,'w'),Ri(62,40,2.2,2.2,1.1,'w')]},
+{n:'Pizza slice',bg:'c',s:[E(14,84,6,6,'r'),E(86,80,5,5,'G'),Pg('y',50,94,14,20,86,20),Pg('n',12,12,88,12,86,22,14,22),
+  E(36,34,7,7,'r'),E(62,33,7,7,'r'),E(50,54,6,6,'r'),E(46,74,4.5,4.5,'r'),Ri(64,52,3.4,3.4,1.8,'d'),E(30,46,4,2.6,'G'),Pg('y',28,22,32,22,31,30)]},
+{n:'Steam train',bg:'s',s:[E(50,22,7,5,'w'),E(40,12,8,6,'w'),E(28,6,8,4,'w'),Rc(0,88,100,100,'g'),Rc(0,85,100,88,'n'),
+  Rc(6,54,34,78,'b'),Rc(10,58,18,66,'c'),Rc(22,58,30,66,'c'),Rc(34,70,40,73,'d'),Rc(40,50,86,78,'r'),Rc(62,30,86,52,'r'),Rc(68,36,80,46,'c'),
+  Rc(60,26,88,31,'d'),Rc(46,32,54,50,'d'),E(14,80,6,6,'d'),E(28,80,6,6,'d'),E(52,80,8,8,'d'),E(76,80,8,8,'d'),E(52,80,3,3,'e'),E(76,80,3,3,'e'),E(88,66,3,3,'y')]},
+{n:'Guitar',bg:'p',s:[Ln(14,30,14,16,2.6,'y'),E(11,30,3.6,3,'y'),Ln(86,62,86,48,2.6,'y'),E(83,62,3.6,3,'y'),Rc(46,10,54,50,'n'),
+  ...[18,26,34,42].map(y=>Rc(46,y,54,y+1.6,'y',{on:'n'})),Rc(43,3,57,13,'d'),E(41,6,2.2,2.2,'y'),E(41,11,2.2,2.2,'y'),E(59,6,2.2,2.2,'y'),E(59,11,2.2,2.2,'y'),
+  E(50,74,22,19,'o'),E(50,52,16,13,'o'),E(50,62,6,6,'n'),Rc(42,78,58,81,'n')]},
+{n:'Polar bear',bg:'B',s:[Rc(0,12,100,17,'g'),Rc(0,17,100,21,'p'),E(82,8,5,5,'w'),Rc(0,74,100,100,'b'),Pg('c',6,72,94,72,88,86,12,86),
+  E(54,58,24,16,'w'),Rc(36,64,44,76,'w'),Rc(62,64,70,76,'w'),E(30,50,12,11,'w'),E(27,40,3.6,3.6,'w'),E(20,52,3,2.4,'d'),E(28,47,2.2,2.2,'d'),
+  Ri(84,90,6,3,1.5,'c'),Ri(12,94,5,2.6,1.4,'c')]},
+{n:'Beehive',bg:'s',s:[Rc(0,88,100,100,'g'),Ln(0,8,100,12,5,'n'),Ln(50,10,50,18,3,'n'),E(50,24,12,6,'y'),E(50,34,20,7,'o'),E(50,46,26,8,'y'),E(50,58,28,8,'o'),
+  E(50,70,24,8,'y'),E(50,80,16,6,'o'),E(50,66,5,5,'d'),E(82,40,5,3.6,'y'),Rc(81,36,83,44,'d',{on:'y'}),E(82,35.5,3,2,'w'),
+  E(18,64,5,3.6,'y'),Rc(17,60,19,68,'d',{on:'y'}),E(18,59.5,3,2,'w'),E(14,90,4,4,'k'),E(88,92,4,4,'r')]},
+{n:'Lily pad frog',bg:'b',s:[Ri(86,24,7,3.4,1.6,'c'),Ri(14,90,6,3,1.5,'c'),E(16,30,11,5,'G'),Pg('k',11,30,16,20,21,30),
+  E(50,74,36,14,'G'),Pg('b',50,74,60,61,68,64),E(50,58,20,15,'g'),E(40,43,7,7,'g'),E(60,43,7,7,'g'),E(40,42,4.6,4.6,'w'),E(60,42,4.6,4.6,'w'),
+  E(40,42,2.4,2.4,'d'),E(60,42,2.4,2.4,'d'),Ln(42,61,58,61,2.2,'d'),E(35,58,3.4,2.4,'k'),E(65,58,3.4,2.4,'k'),E(37,72,6,3,'g'),E(63,72,6,3,'g')]},
+{n:'Rainbow',bg:'s',s:[E(86,14,7,7,'y'),...[['r',44],['o',37],['y',30],['g',23],['b',16],['p',9]].map(([c,r])=>Ri(50,80,r,r,7.5,c,{y1:80})),
+  E(14,80,14,9,'w'),E(26,85,12,8,'w'),E(86,80,14,9,'w'),E(74,85,12,8,'w'),Rc(0,88,100,100,'g')]},
+{n:'Igloo',bg:'B',s:[E(84,14,6,6,'w'),E(81,12,5,5,'B'),...[[10,12],[30,20],[52,8],[64,26],[20,34]].map(([x,y])=>E(x,y,2.2,2.2,'w')),Rc(0,76,100,100,'c'),
+  E(44,76,30,26,'w',{y1:76}),Rc(14,58,74,60.5,'e',{on:'w'}),Rc(14,67,74,69.5,'e',{on:'w'}),Ln(32,50,32,58,2.5,'e',{on:'w'}),Ln(56,50,56,58,2.5,'e',{on:'w'}),Ln(44,60,44,67,2.5,'e',{on:'w'}),
+  E(58,76,8,11,'d',{y1:76}),E(84,70,5,8,'d'),E(84,72,3.4,5.5,'w'),E(84,61,4,4,'d'),Pg('o',87,61,92,62.5,87,64)]}
+];
+const SMALL=[
+{n:'Ghost',g:['BBBBBBBBBBBB','BBBBwwwwBBBB','BBwwwwwwwwBB','BwwwwwwwwwwB','BwwdwwwwdwwB','BwwdwwwwdwwB','BwwwwwwwwwwB','BwkwwwwwwkwB','BwwwwwwwwwwB','BwwwwwwwwwwB','BwBwBwwBwBwB','BBBBBBBBBBBB']},
+{n:'Lucky star',g:['BBBBByyBBBBB','BBBBByyBBBBB','BBBByyyyBBBB','yyyyyyyyyyyy','ByyyyyyyyyyB','BBydyyyydyBB','BByyyyyyyyBB','BByyyyyyyyBB','ByyyyyyyyyyB','ByyBByyBByyB','yyBBBBBBBByy','BBBBBBBBBBBB']},
+{n:'Crab',g:['ssssssssssss','srsrssssrsrs','srrrssssrrrs','ssrswsswsrss','ssrsdssdsrss','sssrrrrrrsss','ssrrrrrrrrss','srrrrrrrrrrs','rsrrrrrrrrsr','srsrsrrsrsrs','yyyyyyyyyyyy','yyyyyyyyyyyy']},
+{n:'Pig',g:['gggggggggggg','gkkggggggkkg','gkkkkkkkkkkg','kkkkkkkkkkkk','kkdkkkkkkdkk','kkkkkkkkkkkk','kkkrrrrrrkkk','kkkrdrrdrkkk','kkkrrrrrrkkk','gkkkkkkkkkkg','ggkkkkkkkkgg','gggggggggggg']},
+{n:'Chick',g:['gggggggggggg','ggggyyyygggg','gggyyyyyyggg','ggyyyyyyyygg','ggydyyyydygg','ggyyyooyyygg','ggyyyyyyyygg','gyyyyyyyyyyg','yyyyyyyyyyyy','gyyyyyyyyyyg','ggoggggggogg','gggggggggggg']},
+{n:'Sheep',g:['ssssssssssss','sswwwwwwwwss','swwwwwwwwwws','wwwddddddwww','wwddwddwddww','wwddddddddww','wwwddddddwww','wwwwwwwwwwww','swwwwwwwwwws','ssdssddssdss','gggggggggggg','gggggggggggg']},
+{n:'Crown',g:['pppppppppppp','pyyppyyppyyp','pyyppyyppyyp','pyyyyyyyyyyp','pyryybbyyryp','pyyyyyyyyyyp','pyyyyyyyyyyp','pppppppppppp','prrrrrrrrrrp','prrrrrrrrrrp','pppppppppppp']},
+{n:'Gift box',g:['cccccccccccc','cyyccyyccyyc','ccyyyyyyyycc','rrrrryyrrrrr','crrrryyrrrrc','crrrryyrrrrc','yyyyyyyyyyyy','crrrryyrrrrc','crrrryyrrrrc','crrrryyrrrrc','cccccccccccc']},
+{n:'Doughnut',g:['cccccccccccc','cccnnnnnnccc','ccnkkkkkkncc','cnkkykkykknc','nkkrccccrkkn','nkkkcccckkkn','nnnnccccnnnn','cnnnnnnnnnnc','ccnnnnnnnncc','cccnnnnnnccc','cccccccccccc']},
+{n:'Ice lolly',t:'s',g:['ssssssssssss','sssrrrrrrsss','ssrrrrrrrrss','ssrrrrrrrrss','ssooooooooss','ssooooooooss','ssyyyyyyyyss','ssyyyyyyyyss','ssyyyyyyyyss','sssssnnsssss','sssssnnsssss','ssssssssssss']},
+{n:'Snowflake',g:['bbbbbwwbbbbb','bwbbbwwbbbwb','bbwbwwwwbwbb','bbbwbwwbwbbb','bbbbwwwwbbbb','wwwwwwwwwwww','bbbbwwwwbbbb','bbbwbwwbwbbb','bbwbwwwwbwbb','bwbbbwwbbbwb','bbbbbwwbbbbb']},
+{n:'Pineapple',g:['ssssGGGGssss','sssGsGGsGsss','ssssGGGGssss','ssyoyyyyoyss','syoyoyyoyoys','syyoyooyoyys','syoyoyyoyoys','syyoyooyoyys','ssoyoyyoyoss','sssyyyyyysss','ssssssssssss']},
+{n:'Grapes',g:['cccccnnccccc','cccGGnnGGccc','cppppppppppc','cpkppppppkpc','cppppppppppc','ccppppppppcc','ccpkppppkpcc','cccppppppccc','cccppppppccc','ccccppppcccc','cccccccccccc']},
+{n:'Pear',g:['kkkkknnkkkkk','kkkkknnkkkkk','kkkkggggkkkk','kkkggggggkkk','kkkggggggkkk','kkggggggggkk','kggggggggggk','kggggggggggk','kggggggggggk','kkggggggggkk','kkkggggggkkk','kkkkkkkkkkkk']},
+{n:'Umbrella',g:['ssssssssssss','sssssrrsssss','sssrrrrrrsss','ssrwwrrwwrss','srwwrrrrwwrs','rwwrrwwrrwwr','srsrsnnsrsrs','sssssnnsssss','sssssnnsssss','ssssnnnnssss','ssssssssssss']},
+{n:'Kite',t:'s',g:['ssssssssssss','sssssrrsssss','ssssrrrrssss','sssrryyrrsss','ssrryyyyrrss','ssbbggggbbss','sssbbggbbsss','ssssbbbbssss','sssssbbsssss','sssssnnsssss','ssssknnkssss','ssssnssnssss']},
+{n:'Anchor',g:['cccccccccccc','ccccBBBBcccc','ccccBccBcccc','ccccBBBBcccc','ccBBBBBBBBcc','cccccBBccccc','cccccBBccccc','BccccBBccccB','BBcccBBcccBB','cBBBBBBBBBBc','ccBBBBBBBBcc','cccccccccccc']},
+{n:'Robot head',g:['cccccrrccccc','cccccddccccc','ceeeeeeeeeec','ceeeeeeeeeec','ceyyeeeeyyec','ceyyeeeeyyec','ceeeeeeeeeec','ceeddddddeec','ceeeeeeeeeec','ccccddddcccc','cbbbbbbbbbbc','bbbbbbbbbbbb']},
+{n:'Bell',g:['kkkkkyykkkkk','kkkkyyyykkkk','kkkyyyyyykkk','kkywyyyywykk','kkyyyyyyyykk','kkyyyyyyyykk','kyyyyyyyyyyk','kyyyyyyyyyyk','yyyyyyyyyyyy','kkkkkookkkkk','kkkkkkkkkkkk']},
+{n:'Duck',g:['ssssssssssss','ssssyyyyssss','sssyyyyyysss','sssyydyyyoos','sssyyyyyyoos','ssssyyyyssss','syyyyyyyyyss','syyyyyyyyyys','ssyyyyyyyyss','bbbbbbbbbbbb','bcbbbbbcbbbb','bbbbbbbbbbbb']},
+{n:'Crescent moon',g:['BBBBBBBBBBBB','BBBByyyBBwBB','BByyyBBBBBBB','ByyyBBBBBBBB','ByyBBBBBBwBB','yyyBBBBBBBBB','yyyBBBBBBBBB','ByyBBBBwBBBB','ByyyBBBBBBBB','BByyyBBBBBBw','BBBByyyBBBBB','BBBBBBBBBBBB']}
 ];
 function vecArt(d,n){const g=[];for(let y=0;y<n;y++){let row='';for(let x=0;x<n;x++){const px=(x+.5)*100/n,py=(y+.5)*100/n;let c=d.bg;for(const s of d.s)if(hitS(s,px,py,c))c=s.c;row+=c}g.push(row)}
   return{n:d.n,t:d.t,g}}
@@ -227,10 +288,13 @@ function framed(a){if(a.t)return a;const used=new Set(a.g.join('')),f=['p','B','
   return{n:a.n,g:[f.repeat(w+2),...a.g.map(r=>f+r+f),f.repeat(w+2)]}}
 // from level 31 the pictures grow: 16 tiles across, rising to 32 by about level 160
 const bigN=L=>Math.min(32,16+Math.floor((L-ARTS.length)/8));
-function artFor(L){if(L<ARTS.length)return ARTS[L];const i=L-ARTS.length,n=bigN(L),k=i%4,j=Math.floor(i/4);
-  if(k<3)return framed(vecArt(VEC[(3*j+k)%VEC.length],n));
-  const a=ARTS[j%ARTS.length],m=Math.max(a.g.length,a.g[0].length),f=Math.floor(n/m);
-  return f>=2?framed(scaleArt(a,f)):framed(procArt(L,n))}
+const flipArt=a=>({n:a.n,t:a.t,g:a.g.map(r=>[...r].reverse().join(''))});
+// from level 31: three big pictures then two small ones, over and over. Big ones grow to 32 tiles across;
+// small ones sometimes come back at double size. Every other time round a picture is mirrored.
+function artFor(L){if(L<ARTS.length)return ARTS[L];const i=L-ARTS.length,n=bigN(L),k=i%5,j=Math.floor(i/5);
+  if(k<3){const v=3*j+k,a=vecArt(VEC[v%VEC.length],n);return framed(Math.floor(v/VEC.length)%2?flipArt(a):a)}
+  const pool=ARTS.concat(SMALL),v=2*j+k-3,a0=pool[v%pool.length],round=Math.floor(v/pool.length),a=round%2?flipArt(a0):a0;
+  const m=Math.max(a.g.length,a.g[0].length),f=round%2===0&&n>=2*m?2:1;return f>1?framed(scaleArt(a,f)):a}
 function picCells(art){const w=art.g[0].length,h=art.g.length,c=[...art.g.join('')];if(!art.t)return c;
   const q=[];for(let k=0;k<w*h;k++){const x=k%w,y=(k/w)|0;if((x===0||y===0||x===w-1||y===h-1)&&c[k]===art.t){c[k]='.';q.push(k)}}
   while(q.length){const k=q.pop(),x=k%w,y=(k/w)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(c[n]===art.t){c[n]='.';q.push(n)}}}
@@ -249,9 +313,10 @@ function distMap(w,h,open){
     for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(open[n]&&dist[n]<0){dist[n]=dist[k]+1;q.push(n)}}}
   return dist}
 const onEdge=(k,w,h)=>{const x=k%w,y=(k/w)|0;return x===0||y===0||x===w-1||y===h-1};
-function cost(k,w,h,open,dist){const x=k%w,y=(k/w)|0;if(onEdge(k,w,h))return 0;let b=1e9;
-  for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(open[n]&&dist[n]>=0)b=Math.min(b,dist[n]+1)}
-  return b}
+function cost(k,w,h,open,dist){const x=k%w,y=(k-x)/w;if(x===0||y===0||x===w-1||y===h-1)return 0;let b=1e9,d;
+  d=dist[k-1];if(d>=0&&open[k-1]&&d<b)b=d;d=dist[k+1];if(d>=0&&open[k+1]&&d<b)b=d;
+  d=dist[k-w];if(d>=0&&open[k-w]&&d<b)b=d;d=dist[k+w];if(d>=0&&open[k+w]&&d<b)b=d;
+  return b<1e9?b+1:b}
 const before=(cells,k,b)=>b<0||(cells.prio?cells.prio[k]<cells.prio[b]||cells.prio[k]===cells.prio[b]&&k<b:k<b);
 function pick(c,cells,open,w,h,dist){dist=dist||distMap(w,h,open);let best=-1,bc=1e9;
   for(let k=0;k<w*h;k++)if(!open[k]&&cells[k]===c){const v=cost(k,w,h,open,dist);if(v<1e9&&(v<bc||v===bc&&before(cells,k,best))){bc=v;best=k}}
@@ -268,11 +333,11 @@ const GAP=.07,WAIT=3;
 function keysReach(cells,open,w,h,dist){const got=[];for(let k=0;k<w*h;k++)if(cells[k]==='K'&&!open[k]&&cost(k,w,h,open,dist)<1e9)got.push(k);return got}
 // Incremental version of the same rules for the simulations: distances and the reachable
 // tiles of each colour are updated as tiles open, so big pictures stay quick to check.
-function Reach(cells,w,h,open){
-  const dist=distMap(w,h,open),front=new Map(),me={open,dist,front};
+function Reach(cells,w,h,open,hp0){
+  const dist=distMap(w,h,open),front=new Map(),hp=(hp0||cells.hp)?(hp0||cells.hp).slice():null,me={open,dist,front,hp};
   const add=k=>{let s=front.get(cells[k]);if(!s)front.set(cells[k],s=new Set());s.add(k)};
   for(let k=0;k<w*h;k++)if(!open[k]&&cost(k,w,h,open,dist)<1e9)add(k);
-  me.take=k=>{open[k]=1;const s=front.get(cells[k]);if(s)s.delete(k);const d=cost(k,w,h,open,dist);if(d>=1e9)return;dist[k]=d;const q=[k];
+  me.take=k=>{if(hp&&hp[k]>1){hp[k]--;return}open[k]=1;const s=front.get(cells[k]);if(s)s.delete(k);const d=cost(k,w,h,open,dist);if(d>=1e9)return;dist[k]=d;const q=[k];
     for(let i=0;i<q.length;i++){const u=q[i],x=u%w,y=(u/w)|0,du=dist[u];
       for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;
         if(open[n]){if(dist[n]<0||dist[n]>du+1){dist[n]=du+1;q.push(n)}}else add(n)}}};
@@ -280,23 +345,30 @@ function Reach(cells,w,h,open){
   me.keys=()=>{const s=front.get('K');return s?[...s]:[]};
   return me}
 // free a finished slot; linked partners are freed together once both are finished
-function release(slots,i){const b=slots[i],m=b.mate;if(m&&m.n>0&&slots.includes(m))return false;slots[i]=null;if(m){const j=slots.indexOf(m);if(j>=0)slots[j]=null}return true}
-const pairUp=(a,b)=>{a.mate=b;b.mate=a};
-function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open)),hasK=cells.includes('K');for(;;){let busy=false;
+function release(slots,i){const g=slots[i].grp;if(!g){slots[i]=null;return true}if(g.some(m=>m.n>0&&slots.includes(m)))return false;
+  for(const m of g){const j=slots.indexOf(m);if(j>=0)slots[j]=null}return true}
+// put a cube, or a whole linked group, into free slots; false if there are not enough
+function place(slots,members){if(slots.filter(x=>!x).length<members.length)return false;const made=members.map(b=>{const j=slots.indexOf(null);return slots[j]={c:b.c,n:b.n,wait:WAIT}});
+  if(made.length>1)for(const x of made)x.grp=made;return true}
+const lead=b=>b.g?b.g.m[0]:b,mem=b=>b.g?b.g.m:[b],follower=b=>b.g&&b.g.m[0]!==b;
+function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open,st.hp)),hasK=cells.includes('K');for(;;){let busy=false;
   if(hasK)for(const k of R.keys()){R.take(k);busy=true}
   for(let i=0;i<st.slots.length;i++){const b=st.slots[i];if(!b||b.n===0)continue;if(b.wait>0){b.wait--;busy=true;continue}
     const k=R.pick(b.c);if(k>=0){R.take(k);b.n--;busy=true}if(b.n===0)release(st.slots,i)}
   if(!busy)return}}
 function playable(order,cells,w,h,ns){const st={open:openFrom(cells),slots:Array(ns).fill(null)};let press=0,peak=0;
-  for(const b of order){if(b.head)continue;const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
-    st.slots[i]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const j=st.slots.indexOf(null);if(j<0)return -1;st.slots[j]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[i],st.slots[j])}settle(st,cells,w,h);
+  for(const b of order){if(follower(b))continue;if(b.lock!=null&&!st.open[b.lock])return -1;
+    if(!place(st.slots,mem(b)))return -1;settle(st,cells,w,h);
     const u=st.slots.filter(Boolean).length;press+=u;peak=Math.max(peak,u)}
   return st.open.every(x=>x)?press+peak*4:-1}
+// a careless player: taps any front cube it may, at random, waiting for the beetles each time
+function randomWin(qs,cells,w,h,ns,rnd){const st={open:openFrom(cells),slots:Array(ns).fill(null)},q=qs.map(x=>x.slice());settle(st,cells,w,h);
+  for(let g=0;g<400;g++){const o=trayOpts(q,st);if(!o.length)break;trayTake(q,st,o[Math.floor(rnd()*o.length)]);settle(st,cells,w,h)}return st.open.every(x=>x)}
 // ---------- level builder: plays the level through to prove a solution exists ----------
 function build(L){
   const art=artFor(L),w=art.g[0].length,h=art.g.length,S=sched(L),r=rng(L*7919+13);
   const T=w*h,lo=L<1?2:L<2?3:Math.max(3,Math.round(T/30)),hi=L<1?5:L<2?8:Math.max(lo+3,Math.round(T/11));
-  const nk=L>=19?2:L>=9?1:0;
+  const nk=L>=300?4:L>=100?3:L>=19?2:L>=9?1:0;
   let res=null;for(let a=0;a<10&&!res;a++)res=make(a<8?nk:0);
   return res;
   function make(nk){
@@ -309,14 +381,21 @@ function build(L){
     const edge=[];for(let x=0;x<w;x++)edge.push(cells[x],cells[(h-1)*w+x]);for(let y=0;y<h;y++)edge.push(cells[y*w],cells[y*w+w-1]);
     const bg=[...new Set(edge)].sort((a,b)=>edge.filter(c=>c===b).length-edge.filter(c=>c===a).length)[0];
     const inner=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x,c=cells[k];if(c!==bg&&c!=='.'&&cells[k-1]===c&&cells[k+1]===c&&cells[k-w]===c&&cells[k+w]===c)inner.push(k)}
+    // from level 100 keys sit deep inside the picture, away from every edge
+    const depth=k=>Math.min(k%w,(k/w)|0,w-1-k%w,h-1-((k/w)|0));
+    if(L>=100&&inner.length>8){inner.sort((a,b)=>depth(b)-depth(a));inner.length=Math.max(4,Math.ceil(inner.length*.4))}
     for(let g=0;keys.length<nk&&g<300;g++){const k=inner.length&&g<200?inner[Math.floor(r()*inner.length)]:(1+Math.floor(r()*Math.max(1,h-3)))*w+1+Math.floor(r()*Math.max(1,w-2)),x=k%w,y=(k/w)|0;
       if(cells[k]!=='K'&&keys.every(q=>Math.abs(q%w-x)+Math.abs(((q/w)|0)-y)>3)){cells[k]='K';keys.push(k)}}
+    // two-bite tiles from level 61, a few more as levels go on
+    const ft=self.MM_FT!=null?self.MM_FT:L<60?0:Math.min(.15,.04+(L-60)/2000);delete cells.hp;
+    if(ft){const hp=Uint8Array.from(cells,c=>c==='.'?0:1),ok=[];cells.forEach((c,k)=>{if(c!=='.'&&c!=='K')ok.push(k)});
+      for(let i=Math.round(ok.length*ft);i>0&&ok.length;i--)hp[ok.splice(Math.floor(r()*ok.length),1)[0]]=2;cells.hp=hp}
     const main=Reach(cells,w,h,openFrom(cells)),open=main.open,seq=[];
     const grab=X=>{for(;;){const ks=X.keys();if(!ks.length)return;for(const k of ks)X.take(k)}};
     const sim=(c,cap,X)=>{let n=0;grab(X);while(n<cap){const k=X.pick(c);if(k<0)break;X.take(k);n++;grab(X)}return n};
     for(let guard=0;cells.some((c,k)=>c!=='K'&&!open[k])&&guard<5000;guard++){
       const cols=[...new Set(cells.filter((c,k)=>c!=='K'&&!open[k]))];
-      const opts=cols.map(c=>[c,sim(c,1e9,Reach(cells,w,h,open.slice()))]).filter(o=>o[1]>0);if(!opts.length)return null;
+      const opts=cols.map(c=>[c,sim(c,1e9,Reach(cells,w,h,open.slice(),main.hp))]).filter(o=>o[1]>0);if(!opts.length)return null;
       const[c,k]=opts[Math.floor(r()*opts.length)];
       let n=Math.min(k,lo+Math.floor(r()*(hi-lo+1)));if(k-n>0&&k-n<lo)n=k;
       sim(c,n,main);seq.push({c,n,i:seq.length})}
@@ -333,29 +412,36 @@ function build(L){
         const cand=order.map((b,i)=>i).filter(i=>i>when[k]&&i<=when[k]+6&&order[i].lock==null);if(!cand.length)return null;
         order[cand[Math.floor(r()*cand.length)]].lock=k}
       if(playable(order,cells,w,h,S.slots)<0)return null}
-    const np=L<24?0:L<50?1:L<100?2:3;
-    for(let t=0,made=0;made<np&&t<40;t++){const i=Math.floor(r()*(order.length-1)),a=order[i],b=order[i+1];
-      if(a.lock!=null||b.lock!=null||a.tail||a.head||b.tail||b.head||a.c===b.c)continue;
-      a.tail=b;b.head=a;if(playable(order,cells,w,h,S.slots)<0){a.tail=b.head=undefined;continue}
-      made++;if(L>=33&&(L===33&&made===1||r()<.5))a.side=true}
-    const C=Math.min(S.cols,seq.length),qs=[...Array(C)].map(()=>[]);
+    // linked groups: cubes the winning order taps one after another leave together (threes from level 80)
+    const C=Math.min(S.cols,seq.length),ng=L<24?0:L<50?1:L<100?2:L<300?3:4;
+    for(let t=0,made=0;made<ng&&t<60;t++){const n=L>=79&&(L===79&&made===0||r()<(L<200?.3:.45))?3:2,i=Math.floor(r()*(order.length-n+1)),m=order.slice(i,i+n);
+      if(m.length<n||m.some(x=>x.lock!=null||x.g)||m.some((x,j)=>j&&x.c===m[j-1].c))continue;
+      const g={m,side:false};for(const x of m)x.g=g;if(playable(order,cells,w,h,S.slots)<0){for(const x of m)delete x.g;continue}
+      made++;if(L>=33&&C>=n&&(L===33&&made===1||r()<.5))g.side=true}
+    // deal the winning order into columns; from level 100 several deals are tried and the one a
+    // careless tapper does worst on is kept (every deal keeps the winning order, so all stay winnable)
+    const deal=()=>{const qs=[...Array(C)].map(()=>[]);
     const put=(x,a)=>{x.col=a;x.row=qs[a].length;qs[a].push(x)};
-    for(const b of order){if(b.head)continue;
-      if(b.side&&C>=2){let best=[],bd=1e9;for(let a=0;a<C-1;a++){const d=Math.abs(qs[a].length-qs[a+1].length)*10+qs[a].length+qs[a+1].length;if(d<bd){bd=d;best=[a]}else if(d===bd)best.push(a)}
-        const a=best[Math.floor(r()*best.length)];put(b,a);put(b.tail,a+1);continue}
-      b.side=false;let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;
+    for(const b of order){if(follower(b))continue;
+      if(b.g&&b.g.side){const n=b.g.m.length;let best=[],bd=1e9;for(let a=0;a+n<=C;a++){const ls=qs.slice(a,a+n).map(q=>q.length),d=(Math.max(...ls)-Math.min(...ls))*10+ls.reduce((x,y)=>x+y,0);if(d<bd){bd=d;best=[a]}else if(d===bd)best.push(a)}
+        const a=best[Math.floor(r()*best.length)];b.g.m.forEach((x,j)=>put(x,a+j));continue}
+      let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;
       if(b.lock!=null)put({pad:true,lock:b.lock},a);
-      for(const x of b.tail?[b,b.tail]:[b])put(x,a)}
+      for(const x of mem(b))put(x,a)}
+    return qs};
+    const V=self.MM_V!=null?self.MM_V:L<100?1:Math.min(5,2+Math.floor((L-100)/300));let qs=null,bestWins=1e9;
+    for(let v=0;v<V;v++){const d=deal();if(V===1){qs=d;break}let wins=0;for(let t=0;t<5;t++)if(randomWin(d,cells,w,h,S.slots,r))wins++;if(wins<bestWins){bestWins=wins;qs=d}}
+    qs.forEach((q,a)=>q.forEach((x,y)=>{x.col=a;x.row=y}));
     const R=Math.max(...qs.map(q=>q.length)),grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
     // a few hidden cubes: one per level at first, building up slowly to at most five
-    if(S.hidden){const cand=seq.filter(b=>b.lock==null&&!b.head&&!b.tail),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
+    if(S.hidden){const cand=seq.filter(b=>b.lock==null&&!b.g),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
       for(let i=cand.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
       cand.slice(0,Math.min(cap,Math.max(1,Math.round(cand.length*.15)))).forEach(b=>b.hidden=true)}
     for(const b of seq)delete b.lock; // the padlock block in front now does the blocking
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const VER=21,SPEEDS=[1,1.5,2,3];
+const VER=22,SPEEDS=[1,1.5,2,3];
 let G=null,LY={},speed=1,muted=false,AC=null,save={best:0,cur:0,bank:{shuf:1,clr:1,slot:1},block:-1};
 try{const s=JSON.parse(localStorage.getItem('mosaicmarch2')||'null');if(s)save=Object.assign(save,s)}catch(e){}
 try{muted=localStorage.getItem('mosaicmarch.mute')==='1';speed=+localStorage.getItem('mosaicmarch.speed')||1;if(!SPEEDS.includes(speed))speed=1}catch(e){}
@@ -364,7 +450,7 @@ const WALK=9;
 function start(L){
   const B=build(L),T=B.w*B.h;
   G=Object.assign(B,{open:openFrom(B.cells),gone:openFrom(B.cells),pop:new Float32Array(T),slots:Array(B.S.slots).fill(null),ants:[],parts:[],acc:0,flyKeys:[],boost:null,picking:false,state:'play',fin:0,t:0,wt:0,msg:null,taps:0,ver:0,shownOv:false});
-  G.left=B.cells.filter(c=>c!=='.').length;refresh();save.cur=L;
+  G.left=B.cells.filter(c=>c!=='.').length;G.hp=B.cells.hp?B.cells.hp.slice():null;G.rim=Uint8Array.from(G.hp||[],v=>v>1?1:0);refresh();save.cur=L;
   // helpers refill to one of each at levels 1, 4, 7...; spent helpers only count once the level is won
   const blk=Math.floor(L/3);let refilled=false;
   if(blk>save.block){save.block=blk;save.bank={shuf:1,clr:1,slot:1};refilled=L>0}
@@ -378,59 +464,60 @@ function refresh(){G.dist=distMap(G.w,G.h,G.open);G.can={};
 function tone(f,dur=.14,type='triangle',vol=.07,delay=0){if(muted||!AC)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
 let lastTick=0;
 // ---------- actions ----------
-const pairHead=b=>b.head&&b.head.side?b.head:b;
-const pairReady=h=>!h.side||(h.row===0&&h.tail.row===0);
+const ready=l=>!(l.g&&l.g.side)||l.g.m.every(x=>x.row===0&&G.grid[0][x.col]===x);
+const shakeAll=b=>{for(const x of mem(b))x.shake=.4};
 function tapCube(b){
-  b=pairHead(b);
-  if(b.side&&!pairReady(b)){b.shake=.4;b.tail.shake=.4;G.msg={t:1.8,s:'Both chained cubes must reach the front row'};tone(170,.15,'square',.04);return}
+  if(b.g&&b.g.side)b=lead(b);
+  if(b.g&&b.g.side&&!ready(b)){shakeAll(b);G.msg={t:1.8,s:'All chained cubes must reach the front row'};tone(170,.15,'square',.04);return}
   if(G.front&&b.row>0){b.shake=.4;G.msg={t:1.6,s:'Only the front row can be tapped'};tone(170,.15,'square',.04);return}
   if(b.pad){b.shake=.4;G.msg={t:1.8,s:'Padlock: free the matching key on the board'};tone(170,.15,'square',.04);return}
   const free=G.slots.filter(x=>!x).length;
   if(!free){b.shake=.4;G.msg={t:1.6,s:`All ${G.slots.length} slots are busy`};tone(170,.15,'square',.04);return}
-  if(b.tail&&free<2){b.shake=.4;b.tail.shake=.4;G.msg={t:1.8,s:'Linked cubes need two free slots'};tone(170,.15,'square',.04);return}
-  for(const x of b.tail?[b,b.tail]:[b]){const i=G.slots.indexOf(null);
+  const ms=mem(b);if(free<ms.length){shakeAll(b);G.msg={t:1.8,s:`Linked cubes need ${ms.length} free slots`};tone(170,.15,'square',.04);return}
+  for(const x of ms){const i=G.slots.indexOf(null);
     G.grid[x.row][x.col]=null;x.hidden=false;x.wait=WAIT;x.fx=LY.tx(x.col);x.fy=LY.ty(x.row);x.fl=1;G.slots[i]=x}
-  for(const col of new Set([b.col,b.tail?b.tail.col:b.col]))compact(col);
+  for(const col of new Set(ms.map(x=>x.col)))compact(col);
   G.taps++;tone(392+G.taps%5*40,.1,'sine',.06);paintBoost()}
 // ---------- helpers (free, one of each per level) ----------
 function trayCols(){return[...Array(G.C)].map((_,c)=>{const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][c])q.push(G.grid[y][c]);return q})}
 function setTray(qs){G.R=Math.max(1,...qs.map(q=>q.length));G.grid=[...Array(G.R)].map((_,y)=>qs.map(q=>q[y]||null));
   qs.forEach((q,c)=>q.forEach((b,y)=>{b.col=c;b.row=y}));layout()}
-const mateOf=b=>b.tail||b.head;
 function simFrom(){const sl=G.slots.map(b=>b?{c:b.c,n:b.n,wait:0}:null);
-  G.slots.forEach((b,i)=>{const m=b&&mateOf(b),j=m?G.slots.indexOf(m):-1;if(j>=0)sl[i].mate=sl[j]});return{open:G.open.slice(),slots:sl}}
+  G.slots.forEach((b,i)=>{if(b&&b.g){const g=b.g.m.map(x=>sl[G.slots.indexOf(x)]).filter(Boolean);if(g.length>1)sl[i].grp=g}});return{open:G.open.slice(),hp:G.hp&&G.hp.slice(),slots:sl}}
+// tray simulation shared by shuffle checks and the level builder: front cubes that could be tapped now
+function trayOpts(q,st){for(const x of q)while(x.length&&x[0].pad&&st.open[x[0].lock])x.shift();const nfree=st.slots.filter(x=>!x).length,out=[];
+  for(const x of q){const b=x[0];if(!b||b.pad||follower(b)&&!b.g.side)continue;const l=lead(b);if(out.includes(l))continue;
+    if(l.g&&l.g.side&&!l.g.m.every(m=>q.some(z=>z[0]===m)))continue;if(nfree<mem(l).length)continue;out.push(l)}return out}
+function trayTake(q,st,l){for(const m of mem(l)){const z=q.find(z=>z[0]===m);if(z)z.shift()}place(st.slots,mem(l))}
 function winsFrontRow(qs){ // a sensible player taps a front cube whose colour can eat now; true if that clears the board
   const st=simFrom(),q=qs.map(x=>x.slice());settle(st,G.cells,G.w,G.h);
   for(let g=0;g<999;g++){for(const x of q)while(x.length&&x[0].pad&&st.open[x[0].lock])x.shift();
-    if(!q.some(x=>x.length))break;const fr=q.map((x,i)=>x.length&&!x[0].pad?i:-1).filter(i=>i>=0);if(!fr.length)return false;
-    const fi=st.slots.indexOf(null);if(fi<0)return false;const dist=distMap(G.w,G.h,st.open),nfree=st.slots.filter(x=>!x).length;
-    const ok=i=>{const x=q[i][0];if(x.head)return x.head.side&&q.some(z=>z[0]===x.head)&&nfree>=2;if(x.tail)return nfree>=2&&(!x.side||q.some(z=>z[0]===x.tail));return true};
-    const fr2=fr.filter(ok);if(!fr2.length)return false;
-    let ci=fr2.find(i=>pick(q[i][0].c,G.cells,st.open,G.w,G.h,dist)>=0);if(ci===undefined)ci=fr2[0];
-    let b=q[ci][0];if(b.head)b=b.head;const qi=q.findIndex(z=>z[0]===b);q[qi].shift();st.slots[fi]={c:b.c,n:b.n,wait:WAIT};
-    if(b.tail){const ti=q.findIndex(z=>z[0]===b.tail);if(ti<0)return false;q[ti].shift();const fj=st.slots.indexOf(null);st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[fi],st.slots[fj])}settle(st,G.cells,G.w,G.h)}
+    if(!q.some(x=>x.length))break;const fr=trayOpts(q,st);if(!fr.length)return false;const dist=distMap(G.w,G.h,st.open);
+    const l=fr.find(b=>pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0)||fr[0];trayTake(q,st,l);settle(st,G.cells,G.w,G.h)}
   return st.open.every(x=>x)}
 function doShuffle(){
   const all=trayCols().flat(),cubes=all.filter(b=>!b.pad),pads=all.filter(b=>b.pad);if(cubes.length<2||!G.boost.shuf)return;
   // cubes are dealt afresh; padlocks keep their column and depth
-  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.filter(b=>!b.head).forEach((b,i)=>{qs[i%G.C].push(b);if(b.tail)qs[b.side&&G.C>1?(i%G.C===G.C-1?G.C-2:i%G.C+1):i%G.C].push(b.tail)});
-    for(const p of pads.slice().sort((a,b)=>a.row-b.row)){const q=qs[p.col];let i=Math.min(p.row,q.length);if(i>0&&q[i-1].tail&&!q[i-1].side)i++;q.splice(Math.min(i,q.length),0,p)}return qs};
+  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.filter(b=>!follower(b)).forEach((b,i)=>{const ms=mem(b);
+      if(b.g&&b.g.side){const a=Math.min(i%G.C,G.C-ms.length);ms.forEach((x,j)=>qs[Math.max(0,a)+j].push(x))}else for(const x of ms)qs[i%G.C].push(x)});
+    for(const p of pads.slice().sort((a,b)=>a.row-b.row)){const q=qs[p.col];let i=Math.min(p.row,q.length);
+      while(i>0&&i<q.length&&q[i-1].g&&!q[i-1].g.side&&q[i-1]!==q[i-1].g.m[q[i-1].g.m.length-1])i++;q.splice(Math.min(i,q.length),0,p)}return qs};
   let pickQs=null;
-  for(let a=0;a<120&&!pickQs;a++){const l=cubes.filter(b=>!b.head);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  for(let a=0;a<120&&!pickQs;a++){const l=cubes.filter(b=>!follower(b));for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
     const qs=deal(l);if(winsFrontRow(qs))pickQs=qs}
   if(!pickQs){ // fall back: find a winning order with free choice, then lay it out front to back
-    const st=simFrom(),left=cubes.filter(b=>!b.head),ord=[];settle(st,G.cells,G.w,G.h);
+    const st=simFrom(),left=cubes.filter(b=>!follower(b)),ord=[];settle(st,G.cells,G.w,G.h);
     while(left.length){const fi=st.slots.indexOf(null);if(fi<0)break;const dist=distMap(G.w,G.h,st.open);
       const free=b=>true;let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
-      st.slots[fi]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const fj=st.slots.indexOf(null);if(fj>=0){st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[fi],st.slots[fj])}}settle(st,G.cells,G.w,G.h)}
+      place(st.slots,mem(b));settle(st,G.cells,G.w,G.h)}
     pickQs=deal(ord.concat(left))}
   setTray(pickQs);for(const b of all)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
 function clearColour(c){
   for(let k=0;k<G.w*G.h;k++)if(G.cells[k]===c&&!G.open[k]){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
     if(Math.random()<.5)burst(LY.bx+(k%G.w+.5)*LY.cs,LY.by+(((k/G.w)|0)+.5)*LY.cs,c,3)}
-  for(const b of trayCols().flat())if(b.c===c){if(b.tail)b.tail.head=undefined;if(b.head)b.head.tail=undefined;b.tail=b.head=undefined}
+  // a group that loses a cube comes apart; finished cubes it was holding in slots are let go
+  for(const b of trayCols().flat().concat(G.slots.filter(Boolean)))if(b.c===c&&b.g)for(const x of b.g.m.slice()){delete x.g;if(x.n===0&&G.slots.includes(x))G.slots[G.slots.indexOf(x)]=null}
   setTray(trayCols().map(q=>q.filter(b=>b.c!==c)));
-  for(const b of G.slots)if(b&&b.c===c){const m=mateOf(b);if(m){m.head=m.tail=undefined;b.head=b.tail=undefined;if(m.n===0)G.slots[G.slots.indexOf(m)]=null}}
   G.slots=G.slots.map(b=>b&&b.c===c?null:b);
   refresh();G.picking=false;G.boost.clr--;G.msg={t:1.4,s:'Colour cleared'};tone(330,.3,'triangle',.07);tone(660,.3,'triangle',.06,.1);paintBoost()}
 function addSlot(){if(!G.boost.slot)return;G.slots.push(null);G.boost.slot--;layout();G.msg={t:1.4,s:'Extra slot added'};tone(600,.15,'sine',.06);paintBoost()}
@@ -442,7 +529,7 @@ function paintBoost(){if(!G)return;const play=G.state==='play';
 bx.shuf.onclick=()=>{if(G.state==='play'){G.picking=false;doShuffle()}};
 bx.clr.onclick=()=>{if(G.state==='play'&&G.boost.clr){G.picking=!G.picking;paintBoost()}};
 bx.slot.onclick=()=>{if(G.state==='play'){G.picking=false;addSlot()}};
-const KC=['#5aa9ff','#ffc94a'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%2];
+const KC=['#5aa9ff','#ffc94a','#7ddc6a','#ff8fc8'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%KC.length];
 const isLocked=b=>!!b.pad;
 function collectKeys(){if(!G.keys.length)return;const ks=keysReach(G.cells,G.open,G.w,G.h,G.dist);
   for(const k of ks){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
@@ -455,11 +542,11 @@ function unpad(p){if(!G.grid[p.row]||G.grid[p.row][p.col]!==p)return;G.grid[p.ro
   burst(LY.tx(p.col),LY.ty(p.row),'y',6,true);tone(990,.12,'triangle',.06);compact(p.col);paintBoost()}
 function compact(col){const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][col])q.push(G.grid[y][col]);
   for(let y=0;y<G.R;y++){const c=q[y]||null;G.grid[y][col]=c;if(c&&c.row!==y){c.row=y;c.slide=1}}}
-const tappable=()=>G.grid[0]?G.grid[0].filter(b=>{if(!b||isLocked(b))return false;const h=pairHead(b);return pairReady(h)&&G.slots.filter(x=>!x).length>=(h.tail?2:1)}):[];
+const tappable=()=>G.grid[0]?G.grid[0].filter(b=>{if(!b||isLocked(b))return false;const l=lead(b);return ready(l)&&G.slots.filter(x=>!x).length>=mem(l).length}):[];
 function spawn(b){
   const k=pick(b.c,G.cells,G.open,G.w,G.h,G.dist);if(k<0)return false;
   const path=route(k,G.w,G.h,G.open,G.dist);
-  G.open[k]=1;refresh();
+  const layer=!!(G.hp&&G.hp[k]>1);if(layer)G.hp[k]--;else{G.open[k]=1;refresh()}
   const cx=i=>LY.bx+((i%G.w)+.5)*LY.cs,cy=i=>LY.by+(((i/G.w)|0)+.5)*LY.cs;
   const e=path[0],ex=cx(e),ey=cy(e),x0=e%G.w,y0=(e/G.w)|0,o=LY.cs*.62;
   const Lx=LY.bx-o,Rx=LY.bx+G.w*LY.cs+o,Ty=LY.by-o,By=LY.by+G.h*LY.cs+o,mid=LY.bx+G.w*LY.cs/2;
@@ -471,7 +558,7 @@ function spawn(b){
   else if(side==='r')pts.push([Rx,By],[Rx,ey],[ex,ey]);
   else{const X=ex<mid?Lx:Rx;pts.push([X,By],[X,Ty],[ex,Ty])}
   pts.push(...path.map(i=>[cx(i),cy(i)]));
-  G.ants.push({pts,seg:0,u:0,c:b.c,k,back:false,ph:Math.random()*6});
+  G.ants.push({pts,seg:0,u:0,c:b.c,k,layer,back:false,ph:Math.random()*6});
   return true}
 function step(dt){
   if(!G)return;G.t+=dt;
@@ -486,15 +573,16 @@ function step(dt){
     for(const b of G.slots)if(b)b.fl=Math.max(0,b.fl-dt*5);
     G.acc+=sdt;
     while(G.acc>=GAP){G.acc-=GAP;collectKeys();G.slots.forEach((b,i)=>{if(!b||b.n===0)return;if(b.wait>0){b.wait--;return}
-      if(spawn(b))b.n--;if(b.n===0){const m=G.slots.includes(mateOf(b))?mateOf(b):null,j=m?G.slots.indexOf(m):-1;
-        if(m&&m.n>0)return;G.slots[i]=null;burst(LY.sx(i),LY.sy,b.c,5,true);if(j>=0){G.slots[j]=null;burst(LY.sx(j),LY.sy,m.c,5,true)}}})}
+      if(spawn(b))b.n--;if(b.n===0){const g=mem(b).filter(x=>G.slots.includes(x));if(g.some(x=>x.n>0))return;
+        for(const x of g){const j=G.slots.indexOf(x);G.slots[j]=null;burst(LY.sx(j),LY.sy,x.c,5,true)}}})}
   }
   const sp=WALK*LY.cs*sdt;
   for(const a of G.ants){let d=sp;a.ph+=sdt*20;
     while(d>0&&!a.done){const p=a.pts[a.seg],q=a.pts[a.seg+1];if(!q){a.done=true;break}
       const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1e-6,rem=L*(1-a.u);
       if(d>=rem){d-=rem;a.seg++;a.u=0;if(a.seg>=a.pts.length-1){
-        if(!a.back){a.back=true;G.gone[a.k]=1;G.pop[a.k]=1;G.left--;const x=a.pts[a.pts.length-1];burst(x[0],x[1],a.c,4,true);
+        if(!a.back&&a.layer){a.back=true;G.rim[a.k]=0;G.pop[a.k]=1;const x=a.pts[a.pts.length-1];burst(x[0],x[1],'w',3,true);a.pts=a.pts.slice().reverse();a.seg=0;a.u=0}
+        else if(!a.back){a.back=true;G.gone[a.k]=1;G.pop[a.k]=1;G.left--;const x=a.pts[a.pts.length-1];burst(x[0],x[1],a.c,4,true);
           if(G.t-lastTick>.04){tone(660+Math.random()*500,.05,'sine',.03);lastTick=G.t}
           a.pts=a.pts.slice().reverse();a.seg=0;a.u=0}
         else a.done=true}}
@@ -571,6 +659,7 @@ function draw(){
   for(let k=0;k<w*h;k++){if(G.gone[k])continue;const x=bx+(k%w)*cs,y=by+((k/w)|0)*cs,c=PAL[G.cells[k]];
     if(G.cells[k]==='K'){ctx.fillStyle='#5a4a78';rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();continue}
     ctx.fillStyle=c;rr(x+cs*.04,y+cs*.04,cs*.92,cs*.92,cs*.16);ctx.fill();
+    if(G.rim&&G.rim[k]){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1.5,cs*.14);rr(x+cs*.14,y+cs*.14,cs*.72,cs*.72,cs*.12);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.18)';ctx.fill()}
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+cs*.16,y+cs*.14,cs*.48,cs*.11)}
   // keys on top, never smaller than a fingertip-sized badge, so they stand out on big pictures
   for(const k of G.keys)if(!G.gone[k]){const x=bx+(k%w+.5)*cs,y=by+(((k/w)|0)+.5)*cs,r=Math.max(cs*.55,11);
@@ -584,7 +673,7 @@ function draw(){
   G.slots.forEach((b,i)=>{const x=LY.sx(i),y=LY.sy,s=LY.ss;ctx.fillStyle=b?'#4a3a63':'#33284a';rr(x-s/2,y-s/2,s,s,s*.28);ctx.fill();
     if(!b){ctx.strokeStyle='#5d4b7a';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);return}
     const e=b.fl*b.fl,cx=x+(b.fx-x)*e,cy=y+(b.fy-y)*e;if(b.n===0)ctx.globalAlpha=.45;drawCube(cx,cy,s*.78,PAL[b.c],b.n,{});ctx.globalAlpha=1;
-    const m=mateOf(b);if(m&&G.slots.includes(m)){const u=s*.13,bx2=x+s*.36,by2=y-s*.36;ctx.lineWidth=Math.max(4,u*.7);ctx.strokeStyle='#1e1629';
+    if(b.g&&b.g.m.some(x=>x!==b&&G.slots.includes(x))){const u=s*.13,bx2=x+s*.36,by2=y-s*.36;ctx.lineWidth=Math.max(4,u*.7);ctx.strokeStyle='#1e1629';
       for(const d of[-u*.55,u*.55]){ctx.beginPath();ctx.ellipse(bx2+d,by2,u*.85,u*.55,0,0,7);ctx.stroke()}ctx.lineWidth=Math.max(2,u*.35);ctx.strokeStyle='#e9d9a8';
       for(const d of[-u*.55,u*.55]){ctx.beginPath();ctx.ellipse(bx2+d,by2,u*.85,u*.55,0,0,7);ctx.stroke()}}});
   // tray
@@ -594,10 +683,11 @@ function draw(){
     const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.12;
     ctx.globalAlpha=back?.6:1;
     if(b.pad){drawPad(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),keyCol(b.lock),b.opening?Math.max(0,...G.flyKeys.filter(f=>f.b===b).map(f=>f.t)):0);ctx.globalAlpha=1;continue}
-    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,ring:!back&&!isLocked(b)&&pairReady(pairHead(b))&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,ring:!back&&!isLocked(b)&&ready(lead(b))&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
   // chains between linked cubes
-  for(const row of G.grid)for(const b of row){if(!b||!b.tail||b.row>2||b.tail.row>2||G.grid[b.tail.row]?.[b.tail.col]!==b.tail)continue;
-    const pos=x=>[LY.tx(x.col)+(x.shake>0?Math.sin(x.shake*60)*4:0),LY.ty(x.row)+(x.slide||0)**2*LY.ts*1.12],[x0,y0]=pos(b),[x1,y1]=pos(b.tail),s=LY.ts;
+  const inTray=x=>x.row<=2&&G.grid[x.row]?.[x.col]===x;
+  for(const row of G.grid)for(const b of row){if(!b||!b.g||b.g.m[b.g.m.length-1]===b)continue;const t=b.g.m[b.g.m.indexOf(b)+1];if(!inTray(b)||!inTray(t))continue;
+    const pos=x=>[LY.tx(x.col)+(x.shake>0?Math.sin(x.shake*60)*4:0),LY.ty(x.row)+(x.slide||0)**2*LY.ts*1.12],[x0,y0]=pos(b),[x1,y1]=pos(t),s=LY.ts;
     ctx.save();ctx.translate((x0+x1)/2,(y0+y1)/2);ctx.rotate(Math.atan2(y1-y0,x1-x0));
     for(const[d,rot]of[[-.24,0],[0,1],[.24,0]]){ctx.lineWidth=Math.max(6,s*.13);ctx.strokeStyle='#1e1629';
       ctx.beginPath();rot?ctx.ellipse(d*s,0,s*.17,s*.07,0,0,7):ctx.ellipse(d*s,0,s*.1,s*.18,0,0,7);ctx.stroke();
@@ -618,6 +708,9 @@ function draw(){
   else if(!hint&&G.L===9&&G.taps<3)hint='Clear around the key to open the matching padlock';
   else if(!hint&&G.L===19&&G.taps<2)hint='Two keys this time: blue and gold, each with its own padlock';
   else if(!hint&&G.L===24&&G.taps<3)hint='Chained cubes leave together: keep two slots free';
+  else if(!hint&&G.L===60&&G.taps<3)hint='Tiles with a white rim take two bites';
+  else if(!hint&&G.L===99&&G.taps<3)hint='Three keys from now on, hidden deeper in the picture';
+  else if(!hint&&G.L===79&&G.taps<3)hint='Three chained cubes leave together: keep three slots free';
   else if(!hint&&G.L===33&&G.taps<3)hint='Side-by-side chains wait until both are at the front';
   else if(!hint&&G.L===17&&G.taps<2)hint='Two nests: beetles leave from the closer one';
   if(hint){const y=LY.sy-LY.ss*.5-16;ctx.font='600 15px Fredoka,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const tw2=Math.min(W-16,ctx.measureText(hint).width+24);ctx.fillStyle='rgba(20,14,32,.88)';rr(W/2-tw2/2,y-14,tw2,28,14);ctx.fill();ctx.fillStyle='#ffc94a';ctx.fillText(hint,W/2,y+1)}}
@@ -667,7 +760,7 @@ try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.host
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});up();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{})}}catch(e){}
-window.MM={settle,openFrom,ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
+window.MM={VEC,SMALL,vecArt,settle,openFrom,ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
 }
 </script>
 </body>
