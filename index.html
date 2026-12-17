@@ -355,7 +355,7 @@ function build(L){
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const SPEEDS=[1,1.5,2,3];
+const VER=21,SPEEDS=[1,1.5,2,3];
 let G=null,LY={},speed=1,muted=false,AC=null,save={best:0,cur:0,bank:{shuf:1,clr:1,slot:1},block:-1};
 try{const s=JSON.parse(localStorage.getItem('mosaicmarch2')||'null');if(s)save=Object.assign(save,s)}catch(e){}
 try{muted=localStorage.getItem('mosaicmarch.mute')==='1';speed=+localStorage.getItem('mosaicmarch.speed')||1;if(!SPEEDS.includes(speed))speed=1}catch(e){}
@@ -644,7 +644,7 @@ function loseOv(){const resume=f=>()=>{G.state='play';G.shownOv=false;hideOv();f
   {oRt:()=>start(G.L),oLv:levels,oSh:resume(doShuffle),oSl:resume(addSlot),oCc:resume(()=>{G.picking=true})})}
 function levels(){const n=Math.max(20,save.best+1);let h='';
   for(let i=0;i<n;i++)h+=`<button data-l="${i}" class="${i<save.best?'done':''} ${G&&i===G.L?'cur':''}" ${i>save.best?'disabled':''}>${i+1}</button>`;
-  showOv(`<h2>Levels</h2><p>Beat a level to unlock the next. They carry on forever. Helpers refill to one of each every 3 levels; ${G?`next refill at level ${G.nextRefill}`:''}.</p><div class="grid">${h}</div><div class="btns"><button class="bt" id="oCl">Close</button></div>`,{oCl:()=>{if(G&&G.state!=='play')start(G.L);else hideOv()}});
+  showOv(`<h2>Levels</h2><p>Beat a level to unlock the next. They carry on forever. Helpers refill to one of each every 3 levels; ${G?`next refill at level ${G.nextRefill}`:''}.</p><div class="grid">${h}</div><p style="opacity:.55;font-size:13px;margin-top:8px">Version ${VER}</p><div class="btns"><button class="bt" id="oCl">Close</button></div>`,{oCl:()=>{if(G&&G.state!=='play')start(G.L);else hideOv()}});
   card.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>start(+b.dataset.l));
   const c=card.querySelector('.cur');if(c&&c.offsetTop>card.clientHeight*.6)c.scrollIntoView({block:'center'})}
 // ---------- header ----------
@@ -662,7 +662,11 @@ addEventListener('resize',layout);addEventListener('orientationchange',()=>setTi
 document.addEventListener('gesturestart',e=>e.preventDefault());
 start(Math.min(save.cur,save.best));
 requestAnimationFrame(frame);
-try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let done=false;
+  // a new version took over: reload once so it shows straight away
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});up();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{})}}catch(e){}
 window.MM={settle,openFrom,ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
 }
 </script>
