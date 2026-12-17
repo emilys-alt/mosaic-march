@@ -279,14 +279,17 @@ function Reach(cells,w,h,open){
   me.pick=c=>{const s=front.get(c);let best=-1,bc=1e9;if(s)for(const k of s){const v=cost(k,w,h,open,dist);if(v<bc||v===bc&&before(cells,k,best)){bc=v;best=k}}return best};
   me.keys=()=>{const s=front.get('K');return s?[...s]:[]};
   return me}
+// free a finished slot; linked partners are freed together once both are finished
+function release(slots,i){const b=slots[i],m=b.mate;if(m&&m.n>0&&slots.includes(m))return false;slots[i]=null;if(m){const j=slots.indexOf(m);if(j>=0)slots[j]=null}return true}
+const pairUp=(a,b)=>{a.mate=b;b.mate=a};
 function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open)),hasK=cells.includes('K');for(;;){let busy=false;
   if(hasK)for(const k of R.keys()){R.take(k);busy=true}
-  for(let i=0;i<st.slots.length;i++){const b=st.slots[i];if(!b)continue;if(b.wait>0){b.wait--;busy=true;continue}
-    const k=R.pick(b.c);if(k>=0){R.take(k);b.n--;busy=true}if(b.n===0)st.slots[i]=null}
+  for(let i=0;i<st.slots.length;i++){const b=st.slots[i];if(!b||b.n===0)continue;if(b.wait>0){b.wait--;busy=true;continue}
+    const k=R.pick(b.c);if(k>=0){R.take(k);b.n--;busy=true}if(b.n===0)release(st.slots,i)}
   if(!busy)return}}
 function playable(order,cells,w,h,ns){const st={open:openFrom(cells),slots:Array(ns).fill(null)};let press=0,peak=0;
   for(const b of order){if(b.head)continue;const i=st.slots.indexOf(null);if(i<0)return -1;if(b.lock!=null&&!st.open[b.lock])return -1;
-    st.slots[i]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const j=st.slots.indexOf(null);if(j<0)return -1;st.slots[j]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,cells,w,h);
+    st.slots[i]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const j=st.slots.indexOf(null);if(j<0)return -1;st.slots[j]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[i],st.slots[j])}settle(st,cells,w,h);
     const u=st.slots.filter(Boolean).length;press+=u;peak=Math.max(peak,u)}
   return st.open.every(x=>x)?press+peak*4:-1}
 // ---------- level builder: plays the level through to prove a solution exists ----------
@@ -352,14 +355,15 @@ function build(L){
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const SPEEDS=[1,1.5,2,3];
 let G=null,LY={},speed=1,muted=false,AC=null,save={best:0,cur:0,bank:{shuf:1,clr:1,slot:1},block:-1};
 try{const s=JSON.parse(localStorage.getItem('mosaicmarch2')||'null');if(s)save=Object.assign(save,s)}catch(e){}
-try{muted=localStorage.getItem('mosaicmarch.mute')==='1';speed=+localStorage.getItem('mosaicmarch.speed')||1;if(speed!==1)speed=1.5}catch(e){}
+try{muted=localStorage.getItem('mosaicmarch.mute')==='1';speed=+localStorage.getItem('mosaicmarch.speed')||1;if(!SPEEDS.includes(speed))speed=1}catch(e){}
 const store=()=>{try{localStorage.setItem('mosaicmarch2',JSON.stringify(save))}catch(e){}};
 const WALK=9;
 function start(L){
   const B=build(L),T=B.w*B.h;
-  G=Object.assign(B,{open:openFrom(B.cells),gone:openFrom(B.cells),pop:new Float32Array(T),slots:Array(B.S.slots).fill(null),ants:[],parts:[],acc:0,flyKeys:[],boost:null,picking:false,state:'play',t:0,wt:0,msg:null,taps:0,ver:0,shownOv:false});
+  G=Object.assign(B,{open:openFrom(B.cells),gone:openFrom(B.cells),pop:new Float32Array(T),slots:Array(B.S.slots).fill(null),ants:[],parts:[],acc:0,flyKeys:[],boost:null,picking:false,state:'play',fin:0,t:0,wt:0,msg:null,taps:0,ver:0,shownOv:false});
   G.left=B.cells.filter(c=>c!=='.').length;refresh();save.cur=L;
   // helpers refill to one of each at levels 1, 4, 7...; spent helpers only count once the level is won
   const blk=Math.floor(L/3);let refilled=false;
@@ -392,7 +396,9 @@ function tapCube(b){
 function trayCols(){return[...Array(G.C)].map((_,c)=>{const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][c])q.push(G.grid[y][c]);return q})}
 function setTray(qs){G.R=Math.max(1,...qs.map(q=>q.length));G.grid=[...Array(G.R)].map((_,y)=>qs.map(q=>q[y]||null));
   qs.forEach((q,c)=>q.forEach((b,y)=>{b.col=c;b.row=y}));layout()}
-function simFrom(){return{open:G.open.slice(),slots:G.slots.map(b=>b?{c:b.c,n:b.n,wait:0}:null)}}
+const mateOf=b=>b.tail||b.head;
+function simFrom(){const sl=G.slots.map(b=>b?{c:b.c,n:b.n,wait:0}:null);
+  G.slots.forEach((b,i)=>{const m=b&&mateOf(b),j=m?G.slots.indexOf(m):-1;if(j>=0)sl[i].mate=sl[j]});return{open:G.open.slice(),slots:sl}}
 function winsFrontRow(qs){ // a sensible player taps a front cube whose colour can eat now; true if that clears the board
   const st=simFrom(),q=qs.map(x=>x.slice());settle(st,G.cells,G.w,G.h);
   for(let g=0;g<999;g++){for(const x of q)while(x.length&&x[0].pad&&st.open[x[0].lock])x.shift();
@@ -402,7 +408,7 @@ function winsFrontRow(qs){ // a sensible player taps a front cube whose colour c
     const fr2=fr.filter(ok);if(!fr2.length)return false;
     let ci=fr2.find(i=>pick(q[i][0].c,G.cells,st.open,G.w,G.h,dist)>=0);if(ci===undefined)ci=fr2[0];
     let b=q[ci][0];if(b.head)b=b.head;const qi=q.findIndex(z=>z[0]===b);q[qi].shift();st.slots[fi]={c:b.c,n:b.n,wait:WAIT};
-    if(b.tail){const ti=q.findIndex(z=>z[0]===b.tail);if(ti<0)return false;q[ti].shift();const fj=st.slots.indexOf(null);st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
+    if(b.tail){const ti=q.findIndex(z=>z[0]===b.tail);if(ti<0)return false;q[ti].shift();const fj=st.slots.indexOf(null);st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[fi],st.slots[fj])}settle(st,G.cells,G.w,G.h)}
   return st.open.every(x=>x)}
 function doShuffle(){
   const all=trayCols().flat(),cubes=all.filter(b=>!b.pad),pads=all.filter(b=>b.pad);if(cubes.length<2||!G.boost.shuf)return;
@@ -416,7 +422,7 @@ function doShuffle(){
     const st=simFrom(),left=cubes.filter(b=>!b.head),ord=[];settle(st,G.cells,G.w,G.h);
     while(left.length){const fi=st.slots.indexOf(null);if(fi<0)break;const dist=distMap(G.w,G.h,st.open);
       const free=b=>true;let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
-      st.slots[fi]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const fj=st.slots.indexOf(null);if(fj>=0)st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
+      st.slots[fi]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const fj=st.slots.indexOf(null);if(fj>=0){st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT};pairUp(st.slots[fi],st.slots[fj])}}settle(st,G.cells,G.w,G.h)}
     pickQs=deal(ord.concat(left))}
   setTray(pickQs);for(const b of all)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
 function clearColour(c){
@@ -424,6 +430,7 @@ function clearColour(c){
     if(Math.random()<.5)burst(LY.bx+(k%G.w+.5)*LY.cs,LY.by+(((k/G.w)|0)+.5)*LY.cs,c,3)}
   for(const b of trayCols().flat())if(b.c===c){if(b.tail)b.tail.head=undefined;if(b.head)b.head.tail=undefined;b.tail=b.head=undefined}
   setTray(trayCols().map(q=>q.filter(b=>b.c!==c)));
+  for(const b of G.slots)if(b&&b.c===c){const m=mateOf(b);if(m){m.head=m.tail=undefined;b.head=b.tail=undefined;if(m.n===0)G.slots[G.slots.indexOf(m)]=null}}
   G.slots=G.slots.map(b=>b&&b.c===c?null:b);
   refresh();G.picking=false;G.boost.clr--;G.msg={t:1.4,s:'Colour cleared'};tone(330,.3,'triangle',.07);tone(660,.3,'triangle',.06,.1);paintBoost()}
 function addSlot(){if(!G.boost.slot)return;G.slots.push(null);G.boost.slot--;layout();G.msg={t:1.4,s:'Extra slot added'};tone(600,.15,'sine',.06);paintBoost()}
@@ -467,15 +474,20 @@ function spawn(b){
   G.ants.push({pts,seg:0,u:0,c:b.c,k,back:false,ph:Math.random()*6});
   return true}
 function step(dt){
-  if(!G)return;G.t+=dt;const sdt=dt*speed*.7;
+  if(!G)return;G.t+=dt;
+  // once the last cube has left the tray the level is decided: let the beetles race
+  const fin=G.state!=='lost'&&!G.grid.some(r=>r.some(b=>b&&!b.pad));
+  if(fin&&!G.fin){G.fin=1;if(G.state==='play')G.msg={t:1.2,s:'Last cube! Beetles speed up'}}
+  const sdt=dt*(fin?Math.max(4,speed*2):speed)*.7;
   if(G.msg&&(G.msg.t-=dt)<=0)G.msg=null;
   for(let k=0;k<G.pop.length;k++)if(G.pop[k]>0)G.pop[k]=Math.max(0,G.pop[k]-dt*3);
   for(const row of G.grid)for(const b of row)if(b){if(b.shake>0)b.shake-=dt;if(b.slide>0)b.slide=Math.max(0,b.slide-dt*6)}
   if(G.state==='play'){
     for(const b of G.slots)if(b)b.fl=Math.max(0,b.fl-dt*5);
     G.acc+=sdt;
-    while(G.acc>=GAP){G.acc-=GAP;collectKeys();G.slots.forEach((b,i)=>{if(!b)return;if(b.wait>0){b.wait--;return}
-      if(spawn(b))b.n--;if(b.n===0){G.slots[i]=null;burst(LY.sx(i),LY.sy,b.c,5,true)}})}
+    while(G.acc>=GAP){G.acc-=GAP;collectKeys();G.slots.forEach((b,i)=>{if(!b||b.n===0)return;if(b.wait>0){b.wait--;return}
+      if(spawn(b))b.n--;if(b.n===0){const m=G.slots.includes(mateOf(b))?mateOf(b):null,j=m?G.slots.indexOf(m):-1;
+        if(m&&m.n>0)return;G.slots[i]=null;burst(LY.sx(i),LY.sy,b.c,5,true);if(j>=0){G.slots[j]=null;burst(LY.sx(j),LY.sy,m.c,5,true)}}})}
   }
   const sp=WALK*LY.cs*sdt;
   for(const a of G.ants){let d=sp;a.ph+=sdt*20;
@@ -492,7 +504,7 @@ function step(dt){
     if(G.left===0){G.state='won';G.wt=0;[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),.25,'triangle',.07,i*.11));
       for(let i=0;i<70;i++)burst(LY.bx+Math.random()*G.w*LY.cs,LY.by+Math.random()*G.h*LY.cs,'rykbgop'[i%7],1,true);
       save.best=Math.max(save.best,G.L+1);if(Math.floor(G.L/3)===save.block)save.bank=Object.assign({},G.boost);store();G.picking=false;paintBoost()}
-    else if(!G.picking&&!G.flyKeys.length&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!b||(!G.can[b.c]&&!b.wait))&&!(G.slots.includes(null)&&tappable().length)&&!keysReach(G.cells,G.open,G.w,G.h,G.dist).length){
+    else if(!G.picking&&!G.flyKeys.length&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!b||b.n===0||(!G.can[b.c]&&!b.wait))&&!(G.slots.includes(null)&&tappable().length)&&!keysReach(G.cells,G.open,G.w,G.h,G.dist).length){
       G.state='lost';G.wt=0;tone(196,.35,'sawtooth',.05);tone(147,.5,'sawtooth',.05,.18);paintBoost()}}
   for(const f of G.flyKeys){f.t+=dt*1.5;if(f.t>=1&&f.b&&f.b.pad)unpad(f.b)}G.flyKeys=G.flyKeys.filter(f=>f.t<1);
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}
@@ -571,7 +583,10 @@ function draw(){
   // slots
   G.slots.forEach((b,i)=>{const x=LY.sx(i),y=LY.sy,s=LY.ss;ctx.fillStyle=b?'#4a3a63':'#33284a';rr(x-s/2,y-s/2,s,s,s*.28);ctx.fill();
     if(!b){ctx.strokeStyle='#5d4b7a';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);return}
-    const e=b.fl*b.fl,cx=x+(b.fx-x)*e,cy=y+(b.fy-y)*e;drawCube(cx,cy,s*.78,PAL[b.c],b.n,{})});
+    const e=b.fl*b.fl,cx=x+(b.fx-x)*e,cy=y+(b.fy-y)*e;if(b.n===0)ctx.globalAlpha=.45;drawCube(cx,cy,s*.78,PAL[b.c],b.n,{});ctx.globalAlpha=1;
+    const m=mateOf(b);if(m&&G.slots.includes(m)){const u=s*.13,bx2=x+s*.36,by2=y-s*.36;ctx.lineWidth=Math.max(4,u*.7);ctx.strokeStyle='#1e1629';
+      for(const d of[-u*.55,u*.55]){ctx.beginPath();ctx.ellipse(bx2+d,by2,u*.85,u*.55,0,0,7);ctx.stroke()}ctx.lineWidth=Math.max(2,u*.35);ctx.strokeStyle='#e9d9a8';
+      for(const d of[-u*.55,u*.55]){ctx.beginPath();ctx.ellipse(bx2+d,by2,u*.85,u*.55,0,0,7);ctx.stroke()}}});
   // tray
   for(let c=0;c<G.C;c++){let n=0;for(let y=3;y<G.R;y++)if(G.grid[y][c])n++;
     if(n){ctx.font='600 14px Fredoka,system-ui';ctx.fillStyle='rgba(251,243,228,.75)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+'+n,LY.tx(c),LY.ty(2)+LY.ts*.78)}}
@@ -635,7 +650,7 @@ function levels(){const n=Math.max(20,save.best+1);let h='';
 // ---------- header ----------
 const bSp=document.getElementById('bSp'),bSnd=document.getElementById('bSnd');
 const paintHdr=()=>{bSp.textContent=speed+'×';bSnd.style.opacity=muted?.4:1;bSnd.setAttribute('aria-pressed',String(!muted))};
-bSp.onclick=()=>{speed=speed===1?1.5:1;try{localStorage.setItem('mosaicmarch.speed',speed)}catch(e){}paintHdr()};
+bSp.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];try{localStorage.setItem('mosaicmarch.speed',speed)}catch(e){}paintHdr()};
 bSnd.onclick=()=>{muted=!muted;try{localStorage.setItem('mosaicmarch.mute',muted?'1':'0')}catch(e){}paintHdr()};
 document.getElementById('bRs').onclick=()=>start(G.L);
 document.getElementById('bLv').onclick=levels;
