@@ -252,8 +252,9 @@ const onEdge=(k,w,h)=>{const x=k%w,y=(k/w)|0;return x===0||y===0||x===w-1||y===h
 function cost(k,w,h,open,dist){const x=k%w,y=(k/w)|0;if(onEdge(k,w,h))return 0;let b=1e9;
   for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;if(open[n]&&dist[n]>=0)b=Math.min(b,dist[n]+1)}
   return b}
+const before=(cells,k,b)=>b<0||(cells.prio?cells.prio[k]<cells.prio[b]||cells.prio[k]===cells.prio[b]&&k<b:k<b);
 function pick(c,cells,open,w,h,dist){dist=dist||distMap(w,h,open);let best=-1,bc=1e9;
-  for(let k=0;k<w*h;k++)if(!open[k]&&cells[k]===c){const v=cost(k,w,h,open,dist);if(v<bc){bc=v;best=k}}
+  for(let k=0;k<w*h;k++)if(!open[k]&&cells[k]===c){const v=cost(k,w,h,open,dist);if(v<1e9&&(v<bc||v===bc&&before(cells,k,best))){bc=v;best=k}}
   return best}
 function route(k,w,h,open,dist){ // list of cells from the outer edge in to k
   const x=k%w,y=(k/w)|0;if(onEdge(k,w,h))return[k];
@@ -275,7 +276,7 @@ function Reach(cells,w,h,open){
     for(let i=0;i<q.length;i++){const u=q[i],x=u%w,y=(u/w)|0,du=dist[u];
       for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const n=ny*w+nx;
         if(open[n]){if(dist[n]<0||dist[n]>du+1){dist[n]=du+1;q.push(n)}}else add(n)}}};
-  me.pick=c=>{const s=front.get(c);let best=-1,bc=1e9;if(s)for(const k of s){const v=cost(k,w,h,open,dist);if(v<bc||(v===bc&&k<best)){bc=v;best=k}}return best};
+  me.pick=c=>{const s=front.get(c);let best=-1,bc=1e9;if(s)for(const k of s){const v=cost(k,w,h,open,dist);if(v<bc||v===bc&&before(cells,k,best)){bc=v;best=k}}return best};
   me.keys=()=>{const s=front.get('K');return s?[...s]:[]};
   return me}
 function settle(st,cells,w,h){const R=st.R||(st.R=Reach(cells,w,h,st.open)),hasK=cells.includes('K');for(;;){let busy=false;
@@ -296,7 +297,11 @@ function build(L){
   let res=null;for(let a=0;a<10&&!res;a++)res=make(a<8?nk:0);
   return res;
   function make(nk){
-    const cells=picCells(art),keys=[];
+    // when several tiles are equally easy to reach, beetles take the one closest to their hole (bottom first,
+    // then up the sides, top last), pulled a little towards one or two random spots so no two levels eat alike
+    const cells=picCells(art),keys=[],pr=rng(L*104729+3),spots=[...Array(1+Math.floor(pr()*2))].map(()=>[pr()*w,pr()*h]),
+      holes=S.nests===2&&w>=8?[[w*.25,h+1.5],[w*.75,h+1.5]]:[[w*.5,h+1.5]],md=(x,y,P)=>Math.min(...P.map(([a,b])=>Math.hypot(x-a,y-b)));
+    cells.prio=Float32Array.from(cells,(_,k)=>{const x=k%w+.5,y=((k/w)|0)+.5;return md(x,y,holes)+.45*md(x,y,spots)+pr()*.6});
     // keys go inside a shape of the picture (all four neighbours the same colour, not the background), away from the bottom
     const edge=[];for(let x=0;x<w;x++)edge.push(cells[x],cells[(h-1)*w+x]);for(let y=0;y<h;y++)edge.push(cells[y*w],cells[y*w+w-1]);
     const bg=[...new Set(edge)].sort((a,b)=>edge.filter(c=>c===b).length-edge.filter(c=>c===a).length)[0];
@@ -336,12 +341,14 @@ function build(L){
       if(b.side&&C>=2){let best=[],bd=1e9;for(let a=0;a<C-1;a++){const d=Math.abs(qs[a].length-qs[a+1].length)*10+qs[a].length+qs[a+1].length;if(d<bd){bd=d;best=[a]}else if(d===bd)best.push(a)}
         const a=best[Math.floor(r()*best.length)];put(b,a);put(b.tail,a+1);continue}
       b.side=false;let a=Math.floor(r()*C),z=Math.floor(r()*C);if(qs[z].length<qs[a].length)a=z;
+      if(b.lock!=null)put({pad:true,lock:b.lock},a);
       for(const x of b.tail?[b,b.tail]:[b])put(x,a)}
     const R=Math.max(...qs.map(q=>q.length)),grid=[...Array(R)].map((_,y)=>qs.map(q=>q[y]||null));
     // a few hidden cubes: one per level at first, building up slowly to at most five
     if(S.hidden){const cand=seq.filter(b=>b.lock==null&&!b.head&&!b.tail),cap=L<15?1:L<30?2:L<60?3:L<100?4:5;
       for(let i=cand.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
       cand.slice(0,Math.min(cap,Math.max(1,Math.round(cand.length*.15)))).forEach(b=>b.hidden=true)}
+    for(const b of seq)delete b.lock; // the padlock block in front now does the blocking
     return{L,art,w,h,cells,keys,seq,order,grid,R,C,S,front:true}}}
 // ---------- state ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -373,14 +380,13 @@ function tapCube(b){
   b=pairHead(b);
   if(b.side&&!pairReady(b)){b.shake=.4;b.tail.shake=.4;G.msg={t:1.8,s:'Both chained cubes must reach the front row'};tone(170,.15,'square',.04);return}
   if(G.front&&b.row>0){b.shake=.4;G.msg={t:1.6,s:'Only the front row can be tapped'};tone(170,.15,'square',.04);return}
-  if(isLocked(b)){b.shake=.4;G.msg={t:1.8,s:'Padlocked: free the matching key on the board'};tone(170,.15,'square',.04);return}
+  if(b.pad){b.shake=.4;G.msg={t:1.8,s:'Padlock: free the matching key on the board'};tone(170,.15,'square',.04);return}
   const free=G.slots.filter(x=>!x).length;
   if(!free){b.shake=.4;G.msg={t:1.6,s:`All ${G.slots.length} slots are busy`};tone(170,.15,'square',.04);return}
   if(b.tail&&free<2){b.shake=.4;b.tail.shake=.4;G.msg={t:1.8,s:'Linked cubes need two free slots'};tone(170,.15,'square',.04);return}
   for(const x of b.tail?[b,b.tail]:[b]){const i=G.slots.indexOf(null);
     G.grid[x.row][x.col]=null;x.hidden=false;x.wait=WAIT;x.fx=LY.tx(x.col);x.fy=LY.ty(x.row);x.fl=1;G.slots[i]=x}
-  for(const col of new Set([b.col,b.tail?b.tail.col:b.col])){const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][col])q.push(G.grid[y][col]);
-    for(let y=0;y<G.R;y++){const c=q[y]||null;G.grid[y][col]=c;if(c&&c.row!==y){c.row=y;c.slide=1}}}
+  for(const col of new Set([b.col,b.tail?b.tail.col:b.col]))compact(col);
   G.taps++;tone(392+G.taps%5*40,.1,'sine',.06);paintBoost()}
 // ---------- helpers (free, one of each per level) ----------
 function trayCols(){return[...Array(G.C)].map((_,c)=>{const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][c])q.push(G.grid[y][c]);return q})}
@@ -389,7 +395,8 @@ function setTray(qs){G.R=Math.max(1,...qs.map(q=>q.length));G.grid=[...Array(G.R
 function simFrom(){return{open:G.open.slice(),slots:G.slots.map(b=>b?{c:b.c,n:b.n,wait:0}:null)}}
 function winsFrontRow(qs){ // a sensible player taps a front cube whose colour can eat now; true if that clears the board
   const st=simFrom(),q=qs.map(x=>x.slice());settle(st,G.cells,G.w,G.h);
-  for(let g=0;g<999;g++){if(!q.some(x=>x.length))break;const fr=q.map((x,i)=>x.length&&!(x[0].lock!=null&&!st.open[x[0].lock])?i:-1).filter(i=>i>=0);if(!fr.length)return false;
+  for(let g=0;g<999;g++){for(const x of q)while(x.length&&x[0].pad&&st.open[x[0].lock])x.shift();
+    if(!q.some(x=>x.length))break;const fr=q.map((x,i)=>x.length&&!x[0].pad?i:-1).filter(i=>i>=0);if(!fr.length)return false;
     const fi=st.slots.indexOf(null);if(fi<0)return false;const dist=distMap(G.w,G.h,st.open),nfree=st.slots.filter(x=>!x).length;
     const ok=i=>{const x=q[i][0];if(x.head)return x.head.side&&q.some(z=>z[0]===x.head)&&nfree>=2;if(x.tail)return nfree>=2&&(!x.side||q.some(z=>z[0]===x.tail));return true};
     const fr2=fr.filter(ok);if(!fr2.length)return false;
@@ -398,18 +405,20 @@ function winsFrontRow(qs){ // a sensible player taps a front cube whose colour c
     if(b.tail){const ti=q.findIndex(z=>z[0]===b.tail);if(ti<0)return false;q[ti].shift();const fj=st.slots.indexOf(null);st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
   return st.open.every(x=>x)}
 function doShuffle(){
-  const cubes=trayCols().flat();if(cubes.length<2||!G.boost.shuf)return;
-  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.filter(b=>!b.head).forEach((b,i)=>{qs[i%G.C].push(b);if(b.tail)qs[b.side&&G.C>1?(i%G.C===G.C-1?G.C-2:i%G.C+1):i%G.C].push(b.tail)});return qs};
+  const all=trayCols().flat(),cubes=all.filter(b=>!b.pad),pads=all.filter(b=>b.pad);if(cubes.length<2||!G.boost.shuf)return;
+  // cubes are dealt afresh; padlocks keep their column and depth
+  const deal=list=>{const qs=[...Array(G.C)].map(()=>[]);list.filter(b=>!b.head).forEach((b,i)=>{qs[i%G.C].push(b);if(b.tail)qs[b.side&&G.C>1?(i%G.C===G.C-1?G.C-2:i%G.C+1):i%G.C].push(b.tail)});
+    for(const p of pads.slice().sort((a,b)=>a.row-b.row)){const q=qs[p.col];let i=Math.min(p.row,q.length);if(i>0&&q[i-1].tail&&!q[i-1].side)i++;q.splice(Math.min(i,q.length),0,p)}return qs};
   let pickQs=null;
   for(let a=0;a<120&&!pickQs;a++){const l=cubes.filter(b=>!b.head);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
     const qs=deal(l);if(winsFrontRow(qs))pickQs=qs}
   if(!pickQs){ // fall back: find a winning order with free choice, then lay it out front to back
     const st=simFrom(),left=cubes.filter(b=>!b.head),ord=[];settle(st,G.cells,G.w,G.h);
     while(left.length){const fi=st.slots.indexOf(null);if(fi<0)break;const dist=distMap(G.w,G.h,st.open);
-      const free=b=>b.lock==null||st.open[b.lock];let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
+      const free=b=>true;let i=left.findIndex(b=>free(b)&&pick(b.c,G.cells,st.open,G.w,G.h,dist)>=0);if(i<0)i=left.findIndex(free);if(i<0)break;const b=left.splice(i,1)[0];ord.push(b);
       st.slots[fi]={c:b.c,n:b.n,wait:WAIT};if(b.tail){const fj=st.slots.indexOf(null);if(fj>=0)st.slots[fj]={c:b.tail.c,n:b.tail.n,wait:WAIT}}settle(st,G.cells,G.w,G.h)}
     pickQs=deal(ord.concat(left))}
-  setTray(pickQs);for(const b of cubes)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
+  setTray(pickQs);for(const b of all)b.slide=1;G.boost.shuf--;G.msg={t:1.4,s:'Tray shuffled'};tone(520,.12,'sine',.06);tone(700,.12,'sine',.05,.08);paintBoost()}
 function clearColour(c){
   for(let k=0;k<G.w*G.h;k++)if(G.cells[k]===c&&!G.open[k]){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
     if(Math.random()<.5)burst(LY.bx+(k%G.w+.5)*LY.cs,LY.by+(((k/G.w)|0)+.5)*LY.cs,c,3)}
@@ -427,13 +436,18 @@ bx.shuf.onclick=()=>{if(G.state==='play'){G.picking=false;doShuffle()}};
 bx.clr.onclick=()=>{if(G.state==='play'&&G.boost.clr){G.picking=!G.picking;paintBoost()}};
 bx.slot.onclick=()=>{if(G.state==='play'){G.picking=false;addSlot()}};
 const KC=['#5aa9ff','#ffc94a'],keyCol=k=>KC[Math.max(0,G.keys.indexOf(k))%2];
-const isLocked=b=>b.lock!=null&&!G.open[b.lock];
+const isLocked=b=>!!b.pad;
 function collectKeys(){if(!G.keys.length)return;const ks=keysReach(G.cells,G.open,G.w,G.h,G.dist);
   for(const k of ks){G.open[k]=1;G.gone[k]=1;G.pop[k]=1;G.left--;
-    const cube=trayCols().flat().concat(G.slots.filter(Boolean)).find(b=>b.lock===k);
-    G.flyKeys.push({x:LY.bx+(k%G.w+.5)*LY.cs,y:LY.by+(((k/G.w)|0)+.5)*LY.cs,b:cube,t:0,col:keyCol(k)});
+    const pad=trayCols().flat().find(b=>b.pad&&b.lock===k);if(pad)pad.opening=true;
+    G.flyKeys.push({x:LY.bx+(k%G.w+.5)*LY.cs,y:LY.by+(((k/G.w)|0)+.5)*LY.cs,b:pad,t:0,col:keyCol(k)});
     G.msg={t:1.6,s:'Key found: a padlock opens'};tone(880,.12,'triangle',.07);tone(1320,.18,'triangle',.06,.1)}
   if(ks.length)refresh()}
+// the key has arrived: the padlock block opens and its column moves up
+function unpad(p){if(!G.grid[p.row]||G.grid[p.row][p.col]!==p)return;G.grid[p.row][p.col]=null;
+  burst(LY.tx(p.col),LY.ty(p.row),'y',6,true);tone(990,.12,'triangle',.06);compact(p.col);paintBoost()}
+function compact(col){const q=[];for(let y=0;y<G.R;y++)if(G.grid[y][col])q.push(G.grid[y][col]);
+  for(let y=0;y<G.R;y++){const c=q[y]||null;G.grid[y][col]=c;if(c&&c.row!==y){c.row=y;c.slide=1}}}
 const tappable=()=>G.grid[0]?G.grid[0].filter(b=>{if(!b||isLocked(b))return false;const h=pairHead(b);return pairReady(h)&&G.slots.filter(x=>!x).length>=(h.tail?2:1)}):[];
 function spawn(b){
   const k=pick(b.c,G.cells,G.open,G.w,G.h,G.dist);if(k<0)return false;
@@ -478,9 +492,9 @@ function step(dt){
     if(G.left===0){G.state='won';G.wt=0;[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),.25,'triangle',.07,i*.11));
       for(let i=0;i<70;i++)burst(LY.bx+Math.random()*G.w*LY.cs,LY.by+Math.random()*G.h*LY.cs,'rykbgop'[i%7],1,true);
       save.best=Math.max(save.best,G.L+1);if(Math.floor(G.L/3)===save.block)save.bank=Object.assign({},G.boost);store();G.picking=false;paintBoost()}
-    else if(!G.picking&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!b||(!G.can[b.c]&&!b.wait))&&!(G.slots.includes(null)&&tappable().length)&&!keysReach(G.cells,G.open,G.w,G.h,G.dist).length){
+    else if(!G.picking&&!G.flyKeys.length&&!G.ants.some(a=>!a.back)&&G.slots.every(b=>!b||(!G.can[b.c]&&!b.wait))&&!(G.slots.includes(null)&&tappable().length)&&!keysReach(G.cells,G.open,G.w,G.h,G.dist).length){
       G.state='lost';G.wt=0;tone(196,.35,'sawtooth',.05);tone(147,.5,'sawtooth',.05,.18);paintBoost()}}
-  for(const f of G.flyKeys)f.t+=dt*1.5;G.flyKeys=G.flyKeys.filter(f=>f.t<1);
+  for(const f of G.flyKeys){f.t+=dt*1.5;if(f.t>=1&&f.b&&f.b.pad)unpad(f.b)}G.flyKeys=G.flyKeys.filter(f=>f.t<1);
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}
   G.parts=G.parts.filter(p=>p.l>0);
   if(G.state!=='play'){G.wt+=dt;if(G.wt>1.1&&!G.shownOv&&!G.ants.length){G.shownOv=true;G.state==='won'?winOv():loseOv()}}}
@@ -526,8 +540,14 @@ function drawCube(x,y,s,col,label,opt){
   const t=hid?'?':String(label);
   ctx.font=`700 ${Math.round(s*.44)}px Fredoka,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineJoin='round';ctx.lineWidth=Math.max(2,s*.12);ctx.strokeStyle='#1e1629';ctx.strokeText(t,x,y+s*.02);ctx.fillStyle='#fff';ctx.fillText(t,x,y+s*.02);
-  if(opt.lock){ctx.fillStyle='rgba(20,14,32,.35)';rr(x-s/2,y-s/2,s,s*1.08,s*.24);ctx.fill();const lx=x+s*.28,ly=y-s*.26,u=s*.25;ctx.fillStyle=opt.lock;ctx.strokeStyle='#1e1629';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(lx,ly-u*.5,u*.6,Math.PI,0);ctx.stroke();rr(lx-u,ly-u*.4,u*2,u*1.5,u*.3);ctx.fill();ctx.stroke()}}
+}
+function drawPad(x,y,s,col,open){
+  ctx.fillStyle='#2b2140';rr(x-s/2,y-s/2+s*.08,s,s,s*.24);ctx.fill();ctx.fillStyle='#4a3a63';rr(x-s/2,y-s/2,s,s*.92,s*.24);ctx.fill();
+  ctx.strokeStyle='#6a5689';ctx.lineWidth=2;ctx.stroke();
+  const u=s*.2,ly=y+s*.06,lift=open*u*.9;ctx.lineWidth=Math.max(3,s*.09);ctx.strokeStyle='#1e1629';
+  ctx.beginPath();ctx.arc(x,ly-u*.55-lift,u*.95,Math.PI,0);ctx.stroke();ctx.lineWidth=Math.max(2,s*.05);ctx.strokeStyle='#d9d2e6';ctx.stroke();
+  ctx.fillStyle=col;ctx.strokeStyle='#1e1629';ctx.lineWidth=Math.max(2,s*.05);rr(x-u*1.45,ly-u*.6,u*2.9,u*2.1,u*.4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1e1629';ctx.beginPath();ctx.arc(x,ly+u*.25,u*.32,0,7);ctx.fill();ctx.fillRect(x-u*.12,ly+u*.3,u*.24,u*.6)}
 function draw(){
   const{W,H,cs,bx,by}=LY;ctx.clearRect(0,0,W,H);if(!G)return;const w=G.w,h=G.h;
   // soil frame, ground strip and nests
@@ -558,7 +578,8 @@ function draw(){
   for(const row of G.grid)for(const b of row){if(!b||b.row>2)continue;
     const sh=b.shake>0?Math.sin(b.shake*60)*4:0,back=G.front&&b.row>0,sl=(b.slide||0)**2*LY.ts*1.12;
     ctx.globalAlpha=back?.6:1;
-    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,lock:isLocked(b)?keyCol(b.lock):null,ring:!back&&!isLocked(b)&&pairReady(pairHead(b))&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
+    if(b.pad){drawPad(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),keyCol(b.lock),b.opening?Math.max(0,...G.flyKeys.filter(f=>f.b===b).map(f=>f.t)):0);ctx.globalAlpha=1;continue}
+    drawCube(LY.tx(b.col)+sh,LY.ty(b.row)+sl,LY.ts*(back?.9:1),PAL[b.c],b.n,{hidden:b.hidden,ring:!back&&!isLocked(b)&&pairReady(pairHead(b))&&G.state==='play'&&!G.picking});ctx.globalAlpha=1}
   // chains between linked cubes
   for(const row of G.grid)for(const b of row){if(!b||!b.tail||b.row>2||b.tail.row>2||G.grid[b.tail.row]?.[b.tail.col]!==b.tail)continue;
     const pos=x=>[LY.tx(x.col)+(x.shake>0?Math.sin(x.shake*60)*4:0),LY.ty(x.row)+(x.slide||0)**2*LY.ts*1.12],[x0,y0]=pos(b),[x1,y1]=pos(b.tail),s=LY.ts;
@@ -627,7 +648,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 start(Math.min(save.cur,save.best));
 requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.MM={ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
+window.MM={settle,openFrom,ARTS,artFor,get G(){return G},step,start,tapCube,build,doShuffle,clearColour,addSlot,trayCols};
 }
 </script>
 </body>
